@@ -7,6 +7,7 @@ import java.util.Optional;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.fasterxml.jackson.databind.util.JSONPObject;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -38,9 +39,9 @@ public class ImageController {
   public ResponseEntity<?> getImage(@PathVariable("id") long id) {
 
     Optional<Image> image = imageDao.retrieve(id);
-
+    
     if (image.isPresent()) {
-      return ResponseEntity.ok().contentType(MediaType.IMAGE_JPEG).body(image.get().getData());
+        return ResponseEntity.ok().contentType(MediaType.IMAGE_JPEG).body(image.get().getData());
     }
     return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
   }
@@ -61,8 +62,8 @@ public class ImageController {
   public ResponseEntity<?> addImage(@RequestParam("file") MultipartFile file, RedirectAttributes redirectAttributes) {
 
     String contentType = file.getContentType();
-    if (!contentType.equals(MediaType.IMAGE_JPEG.toString())) {
-      return new ResponseEntity<>("Only JPEG file format supported", HttpStatus.UNSUPPORTED_MEDIA_TYPE);
+    if (!contentType.equals(MediaType.IMAGE_JPEG.toString()) && !contentType.equals(MediaType.IMAGE_PNG.toString())) {
+      return new ResponseEntity<>("Only JPEG/PNG file format supported", HttpStatus.UNSUPPORTED_MEDIA_TYPE);
     }
 
     try {
@@ -82,9 +83,39 @@ public class ImageController {
       ObjectNode objectNode = mapper.createObjectNode();
       objectNode.put("id", image.getId());
       objectNode.put("name", image.getName());
+      //type de l'image
+      //objectNode.put("type", image.getType());
+      //taille de l'image
+      /*String size = image.getWidth().toString() + "*" + image.getHeight().toString();
+      objectNode.put("size", size);*/
       nodes.add(objectNode);
     }
     return nodes;
   }
+  
+    /*                           
+  @RequestMapping(value = "/images/{id}/similar?number={n}&descriptor={descr}", method = RequestMethod.GET, produces = "application/json")
+  @ResponseBody
+  public ResponseEntity<?> getSimilarImageList(@PathVariable("id") long id, @PathVariable("n") int n, 
+                                               @PathVariable("descr") String descr) {
 
+    Optional<Image> image = imageDao.retrieve(id);
+    if (!image.isPresent()) {
+      return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+    }
+    if(descr != "2D" || descr != "3D"){
+      return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+    }
+
+    List<Image> images = imageDao.similarImage(id, n, descr);
+    ArrayNode nodes = mapper.createArrayNode();
+    for (Image img : images) {
+      ObjectNode objectNode = mapper.createObjectNode();
+      objectNode.put("id", img.getId());
+      objectNode.put("name", img.getName());
+      nodes.add(objectNode);
+    }
+    return new ResponseEntity<ArrayNode>(nodes, HttpStatus.OK);
+  }
+*/
 }
