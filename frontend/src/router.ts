@@ -25,6 +25,12 @@ const routes: Array<RouteRecordRaw> = [
     name: "upload",
     component: () => import("./components/Upload.vue"),
     props: true
+  },
+  {
+    path: "/carousel",
+    name: "carousel",
+    component: () => import("./components/Carousel.vue"),
+    props: true
   }
 ];
 
