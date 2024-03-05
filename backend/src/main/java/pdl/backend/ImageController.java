@@ -21,23 +21,57 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.nio.file.DirectoryIteratorException;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.io.*;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.stereotype.Repository;
+import org.springframework.jdbc.core.JdbcTemplate;
+
 @RestController
 public class ImageController {
 
   @Autowired
   private ObjectMapper mapper;
 
-  private final ImageDao imageDao;
+  private DBController dbController;
+
 
   @Autowired
-  public ImageController(ImageDao imageDao) {
-    this.imageDao = imageDao;
+  public ImageController( DBController dbController) {
+    this.dbController = dbController;
+     try { 
+      
+      final ClassPathResource dirPath = new ClassPathResource("./images/");
+      File directory = dirPath.getFile();
+      File[] files = directory.listFiles();
+
+      for (int i = 0; i<files.length; i++) {
+        byte[] data = Files.readAllBytes(files[i].toPath());
+        Image img = new Image(files[i].getName(), data);
+        dbController.insertImage(img);
+      }
+    }
+     catch (Exception e) {
+      e.printStackTrace();
+    }
   }
 
   @RequestMapping(value = "/images/{id}", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
   public ResponseEntity<?> getImage(@PathVariable("id") long id) {
 
-    Optional<Image> image = imageDao.retrieve(id);
+    Optional<Image> image = dbController.retrieve(id);
 
     if (image.isPresent()) {
       return ResponseEntity.ok().contentType(MediaType.IMAGE_JPEG).body(image.get().getData());
@@ -48,10 +82,10 @@ public class ImageController {
   @RequestMapping(value = "/images/{id}", method = RequestMethod.DELETE)
   public ResponseEntity<?> deleteImage(@PathVariable("id") long id) {
 
-    Optional<Image> image = imageDao.retrieve(id);
+    Optional<Image> image = dbController.retrieve(id);
 
     if (image.isPresent()) {
-      imageDao.delete(image.get());
+      dbController.delete(image.get());
       return new ResponseEntity<>("Image id=" + id + " deleted.", HttpStatus.OK);
     }
     return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
@@ -66,7 +100,7 @@ public class ImageController {
     }
 
     try {
-      imageDao.create(new Image(file.getOriginalFilename(), file.getBytes()));
+      dbController.create(new Image(file.getOriginalFilename(), file.getBytes()));
     } catch (IOException e) {
       return new ResponseEntity<>("Failure to read file", HttpStatus.NO_CONTENT);
     }
@@ -76,7 +110,7 @@ public class ImageController {
   @RequestMapping(value = "/images", method = RequestMethod.GET, produces = "application/json")
   @ResponseBody
   public ArrayNode getImageList() {
-    List<Image> images = imageDao.retrieveAll();
+    List<Image> images = dbController.retrieveAll();
     ArrayNode nodes = mapper.createArrayNode();
     for (Image image : images) {
       ObjectNode objectNode = mapper.createObjectNode();

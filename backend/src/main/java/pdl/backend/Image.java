@@ -1,16 +1,108 @@
 package pdl.backend;
 
+import boofcv.io.image.ConvertBufferedImage;
+import boofcv.io.image.UtilImageIO;
+import boofcv.struct.image.GrayU8;
+import boofcv.struct.image.GrayF32;
+import boofcv.struct.image.Planar;
+import boofcv.alg.color.ColorHsv;
+import java.io.InputStream;
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+
 public class Image {
   private static Long count = Long.valueOf(0);
   private Long id;
   private String name;
+  private int[] histogram2D;
+  private int[] histogram3D;
+  private int weight;
+  private int width;
+  private int height;
   private byte[] data;
 
   public Image(final String name, final byte[] data) {
-    id = count++;
-    this.name = name;
-    this.data = data;
+    
+    try {
+      id = count++;
+      this.name = name;
+      this.data = data;
+
+      InputStream is = new ByteArrayInputStream(data);
+      BufferedImage buffImg = ImageIO.read(is);
+      Planar<GrayF32> imageRgb =  ConvertBufferedImage.convertFromPlanar(buffImg, null, true, GrayF32.class);
+      Planar<GrayF32> imageHsv = imageRgb.createSameShape();
+      ColorHsv.rgbToHsv(imageRgb, imageHsv);
+
+      this.histogram2D = create2DHistogram(imageHsv);
+      this.histogram3D = create3DHistogram(imageRgb);
+
+      this.width = imageRgb.width;
+      this.height = imageRgb.height;
+
+      this.weight = (data.length) / 1000; // on stock le poids en KB donc on divise le nombre de bytes par 1000
+    }
+    catch (Exception e) {
+      e.printStackTrace();
+    }
   }
+
+private int[] create2DHistogram(Planar<GrayF32> imageHsv) {
+    // int[][] histo = new int[36][10];
+    // histo[x][y] = histo[x*36 + y]
+    int[] histo2 = new int[360];
+    try {
+      for (int y = 0; y<imageHsv.height; y++) {
+        for (int x = 0; x<imageHsv.width; x++) {
+            float teinte = imageHsv.getBand(0).get(x,y);
+            int teinteInt = (int)Math.toDegrees(teinte);
+
+            float sat = imageHsv.getBand(1).get(x,y);
+            int satInt = (int)(sat * 100);
+            histo2[((getTranche(teinteInt, 10, 360)) * 10) + (getTranche(satInt, 10, 101))]++;
+        }
+    }
+    }
+    catch (Exception e) {
+      e.printStackTrace();
+    }
+    return histo2;
+
+}
+private int[] create3DHistogram(Planar<GrayF32> imageRgb) {
+    // int[255][255][255]
+    // int[25][25][25]
+    // int [x][y][z] = int[x*625 + y*25 + z]
+    int[] histo = new int [15625];
+    for (int y = 0; y<imageRgb.height; y++) {
+        for (int x = 0; x<imageRgb.width; x++) {
+          int r = (int)imageRgb.getBand(0).get(x,y);
+          int g = (int)imageRgb.getBand(1).get(x,y);
+          int b = (int)imageRgb.getBand(2).get(x,y);
+
+
+          histo[(getTranche(r, 10, 255))*625 +
+               (getTranche(g, 10, 255)) * 25 + 
+               (getTranche(b, 10, 255))]++;
+
+        }
+    }
+    
+    return histo;
+}
+
+private int getTranche(int i, int tailleTranche, int tailleTotale) {
+  int x = i/tailleTranche;
+  if (x==(tailleTotale / tailleTranche)) {
+    x -= 1;
+  }
+  return x;
+}
+
+
+    
+
 
   public long getId() {
     return id;
@@ -26,5 +118,21 @@ public class Image {
 
   public byte[] getData() {
     return data;
+  }
+  
+  public int[] getHistogram2D() {
+    return this.histogram2D;
+  }
+  public int[] getHistogram3D() {
+    return this.histogram3D;
+  }
+  public int getWeight() {
+    return this.weight;
+  }
+  public int getWidth() {
+    return this.width;
+  }
+  public int getHeight() {
+    return this.height;
   }
 }
