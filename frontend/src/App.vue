@@ -9,10 +9,7 @@
           <router-link to="/">Home</router-link>
         </li>
         <li>
-          <router-link to="/gallery">Gallery</router-link>
-        </li>
-        <li>
-          <router-link to="/upload">Upload</router-link>
+        <router-link to="/upload">Upload</router-link>
         </li>
         <li>
           <router-link to="carousel">Carousel</router-link>
@@ -28,36 +25,41 @@
 </template>
 
 <style>
-#app {
-  text-align: center;
-  font-family: Arial, Helvetica, sans-serif;
-  color: #2c3e50;
+body {
+background-color: #141414;
+color: white;
+}
+
+app {
+text-align: center;
+font-family: Arial, Helvetica, sans-serif;
+
 }
 
 ul {
-  list-style-type: none;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  background-color: #333;
+list-style-type: none;
+margin: 0;
+padding: 0;
+overflow: hidden;
+background-color: #333;
 }
 
 li {
-  float: left;
+float: left;
 }
 
 li a {
-  display: block;
-  color: white;
-  text-align: center;
-  padding: 14px 16px;
-  text-decoration: none;
+display: block;
+color: white;
+text-align: center;
+padding: 14px 16px;
+text-decoration: none;
 }
 
 .error {
-  color: red;
-  font-weight: bold;
-  list-style-type: none;
-  margin-top: 1em;
+color: red;
+font-weight: bold;
+list-style-type: none;
+margin-top: 1em;
 }
 </style>
