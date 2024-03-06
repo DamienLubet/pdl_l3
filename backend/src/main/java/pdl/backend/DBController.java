@@ -3,11 +3,20 @@ package pdl.backend;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;  
+
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.nio.file.Files;
+import java.io.IOException;
+import java.io.File;
+import java.io.FileOutputStream;
+
+import org.springframework.core.io.ClassPathResource;
+
 
 
 @Repository
@@ -24,7 +33,7 @@ public class DBController implements InitializingBean {
         // Create table
         jdbcTemplate
                 .execute(
-    "CREATE TABLE IF NOT EXISTS images (id INT PRIMARY KEY, name VARCHAR(40), histograme2D vector(360), histograme3D vector(15625), weight INT, width INT, heigth INT)");
+    "CREATE TABLE IF NOT EXISTS images (id INT PRIMARY KEY, name VARCHAR(40), histogram2D vector(360), histogram3D vector(15625), weight INT, width INT, height INT)");
     }
 
     public void insertImage(Image img) throws Exception {
@@ -35,18 +44,93 @@ public class DBController implements InitializingBean {
     }
 
 
+
+private byte[] readData(String fileName) {
+      File imgFile = new File("./src/main/resources/images/" + fileName);
+
+            byte[] fileContent = null;
+            try {
+                fileContent = Files.readAllBytes(imgFile.toPath());
+            }
+            catch (IOException e) {
+                e.printStackTrace();
+            }
+            return fileContent;  
+        }
+
+
   public Optional<Image> retrieve(final long id) {
-    // TODO
-    return null;
+    try {
+      String sqlRequest = "SELECT name, histogram2D, histogram3D, weight, width, height FROM images WHERE id = " + id;
+      Image img = jdbcTemplate
+                      .queryForObject(sqlRequest, (rs, rowNum) -> {
+                        String name = rs.getString("name");
+                        int weight = rs.getInt("weight");
+                        int width = rs.getInt("width");
+                        int height = rs.getInt("height");   
+                        byte[] data = this.readData(name);
+
+                        return new Image(id,name, weight, width, height, data);
+      
+                      });
+
+      if (img == null || img.getData() == null) {
+        return Optional.empty();
+      }
+      else {
+        return Optional.of(img);
+      }
+    }
+    catch (Exception e) {
+      e.printStackTrace();
+      return Optional.empty();
+    }
   }
 
   public List<Image> retrieveAll() {
     // TODO
-    return null;
+    try {
+      String sqlRequest = "SELECT id, name, histogram2D, histogram3D, weight, width, height FROM images";
+      List<Image> imgList = jdbcTemplate
+                      .query(sqlRequest, (rs, rowNum) -> {
+                        Long id = Long.valueOf(rs.getInt("id"));
+                        String name = rs.getString("name");
+                        int weight = rs.getInt("weight");
+                        int width = rs.getInt("width");
+                        int height = rs.getInt("height");   
+
+                        return new Image(id,name, weight, width, height, null);
+      
+                      });
+
+      
+      return imgList;
+    }
+    catch (Exception e) {
+      e.printStackTrace();
+      return null;
+    }
     }
 
   public void create(final Image img) {
-    // TODO
+    // Ajouter dans la base de données
+    try {
+      this.insertImage(img);
+    }
+    catch (Exception e) {
+      e.printStackTrace();
+    }
+
+    // Ajouter dans le dossier images/
+    try {
+      
+      File imgFile = new File("./src/main/resources/images/" + img.getName());
+      Files.write(imgFile.toPath(), img.getData());
+      
+    }
+    catch (Exception e) {
+      e.printStackTrace();
+    }
     return ;
   }
 
@@ -56,8 +140,17 @@ public class DBController implements InitializingBean {
   }
 
   public void delete(final Image img) {
-    // TODO
-    return;
+    // // TODO
+    try {    
+      jdbcTemplate.execute("DELETE FROM images WHERE id = " + img.getId());
+      // Supprimer du dossier
+      File imgFile = new File("./src/main/resources/images/" + img.getName());
+      imgFile.delete();
+    }
+    catch (Exception e) {
+      e.printStackTrace();
+    }
+
   }
 
 
