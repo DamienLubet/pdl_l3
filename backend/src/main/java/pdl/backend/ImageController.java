@@ -144,25 +144,30 @@ public class ImageController {
     return nodes;
   }
   
-    /*                           
+                      
   @RequestMapping(value = "/images/{id}/similar?number={n}&descriptor={descr}", method = RequestMethod.GET, produces = "application/json")
   @ResponseBody
   public ResponseEntity<?> getSimilarImageList(@PathVariable("id") long id, @PathVariable("n") int n, 
                                                @PathVariable("descr") String descr) {
 
-    Optional<Image> image = imageDao.retrieve(id);
-    if (!image.isPresent()) {
+    Optional<Image> optionalImage = dbController.retrieve(id);
+    if (!optionalImage.isPresent()) {
       return new ResponseEntity<>(HttpStatus.NOT_FOUND);
     }
+    Image img = optionalImage.get();
     if(descr != "2D" || descr != "3D"){
       return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
     }
 
-    List<Image> images = imageDao.similarImage(id, n, descr);
+    List<Image> images = dbController.getSimilar(img, n, descr);
     ArrayNode nodes = mapper.createArrayNode();
-    for (Image img : images) {
+    for (Image image : images) {
       ObjectNode objectNode = mapper.createObjectNode();
+      
+      //id
       objectNode.put("id", image.getId());
+      
+      //name
       objectNode.put("name", image.getName());
 
       //type
@@ -174,15 +179,17 @@ public class ImageController {
       }
       objectNode.put("type", mediaType.toString());
 
-      //taille
+      //size
       String size = image.getWidth() + "*" + image.getHeight();
       objectNode.put("size", size);
 
-      //poids
+      //weight
       objectNode.put("weight", image.getWeight());
+      
+      //similarity score
+      objectNode.put("similarity score", image.getSimilarityScore());
       nodes.add(objectNode);
     }
     return new ResponseEntity<ArrayNode>(nodes, HttpStatus.OK);
   }
-*/
 }
