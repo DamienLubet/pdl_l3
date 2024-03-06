@@ -53,8 +53,9 @@ public class ImageController {
     this.dbController = dbController;
      try { 
       
-      final ClassPathResource dirPath = new ClassPathResource("./images/");
-      File directory = dirPath.getFile();
+      
+      File directory = new File("./src/main/resources/images/" );
+
       File[] files = directory.listFiles();
 
       for (int i = 0; i<files.length; i++) {
@@ -62,6 +63,8 @@ public class ImageController {
         Image img = new Image(files[i].getName(), data);
         dbController.insertImage(img);
       }
+    dbController.retrieve(1);
+      
     }
      catch (Exception e) {
       e.printStackTrace();
