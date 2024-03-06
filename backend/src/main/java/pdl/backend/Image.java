@@ -23,7 +23,7 @@ public class Image {
   private byte[] data;
 
   public Image(final String name, final byte[] data) {
-    
+
     try {
       id = count++;
       this.name = name;
@@ -47,6 +47,18 @@ public class Image {
       e.printStackTrace();
     }
   }
+
+// Another constructor to the Image class, with most fields already known, to be used when retrieving data from the database
+public Image(final Long id, final String name, final int weight, final int width, final int height, final byte[] data) {
+    this.id = id;
+    this.name = name;
+    this.histogram2D = null;
+    this.histogram3D = null;
+    this.weight = weight;
+    this.width = width;
+    this.height = height;
+    this.data = data;
+}
 
 private int[] create2DHistogram(Planar<GrayF32> imageHsv) {
     // int[][] histo = new int[36][10];
