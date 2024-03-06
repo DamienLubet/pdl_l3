@@ -6,26 +6,32 @@ const routes: Array<RouteRecordRaw> = [
     path: "/",
     name: "home",
     component: () => import("./components/Home.vue"),
-    props: true
+    props: true,
   },
   {
     path: "/image/:id",
     name: "image",
     component: () => import("./components/Image.vue"),
-    props: ({ params }) => ({ id: Number(params.id) || 0 })
+    props: ({ params }) => ({ id: Number(params.id) || 0 }),
+  },
+  {
+    path: "/options/:id",
+    name: "options",
+    component: () => import("./components/ImageOptions.vue"),
+    props: ({ params }) => ({ id: Number(params.id) || 0 }),
   },
   {
     path: "/upload",
     name: "upload",
     component: () => import("./components/Upload.vue"),
-    props: true
+    props: true,
   },
   {
     path: "/carousel",
     name: "carousel",
     component: () => import("./components/Carousel.vue"),
-    props: true
-  }
+    props: true,
+  },
 ];
 
 const router = createRouter({
