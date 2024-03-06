@@ -3,6 +3,8 @@ package pdl.backend;
 import java.util.List;
 import java.util.Optional;
 
+import javax.print.attribute.standard.Media;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -71,13 +73,16 @@ public class ImageController {
     }
   }
 
-  @RequestMapping(value = "/images/{id}", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
+  @RequestMapping(value = "/images/{id}", method = RequestMethod.GET, produces = {MediaType.IMAGE_JPEG_VALUE, MediaType.IMAGE_PNG_VALUE})
   public ResponseEntity<?> getImage(@PathVariable("id") long id) {
 
     Optional<Image> image = dbController.retrieve(id);
 
     if (image.isPresent()) {
-        return ResponseEntity.ok().contentType(MediaType.IMAGE_JPEG).body(image.get().getData());
+      int index_type = image.get().getName().lastIndexOf(".") + 1;
+      String type = image.get().getName().substring(index_type);
+      String contentType = type.equalsIgnoreCase("png") ? MediaType.IMAGE_PNG_VALUE : MediaType.IMAGE_JPEG_VALUE;
+      return ResponseEntity.ok().contentType(MediaType.parseMediaType(contentType)).body(image.get().getData());
     }
     return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
   }
@@ -128,7 +133,7 @@ public class ImageController {
       int index_type = image.getName().lastIndexOf(".") + 1;
       String type = image.getName().substring(index_type);
       MediaType mediaType = MediaType.IMAGE_JPEG;
-      if(type.equals(MediaType.IMAGE_PNG.toString())){
+      if(type.equals("png")){
         mediaType = MediaType.IMAGE_PNG;
       }
       objectNode.put("type", mediaType.toString());
@@ -155,7 +160,7 @@ public class ImageController {
       return new ResponseEntity<>(HttpStatus.NOT_FOUND);
     }
     Image img = optionalImage.get();
-    if(descr != "2D" || descr != "3D"){
+    if(descr.equals("2D") || descr.equals("3D")){
       return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
     }
 
@@ -174,7 +179,7 @@ public class ImageController {
       int index_type = image.getName().lastIndexOf(".") + 1;
       String type = image.getName().substring(index_type);
       MediaType mediaType = MediaType.IMAGE_JPEG;
-      if(type.equals(MediaType.IMAGE_PNG.toString())){
+      if(type.equals("png")){
         mediaType = MediaType.IMAGE_PNG;
       }
       objectNode.put("type", mediaType.toString());
