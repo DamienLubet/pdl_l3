@@ -1,6 +1,5 @@
 package pdl.backend;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
@@ -72,13 +71,8 @@ public class ImageController {
   @RequestMapping(value = "/images/{id}", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
   public ResponseEntity<?> getImage(@PathVariable("id") long id) {
 
-<<<<<<< HEAD
     Optional<Image> image = dbController.retrieve(id);
 
-=======
-    Optional<Image> image = imageDao.retrieve(id);
-    
->>>>>>> backend-comm
     if (image.isPresent()) {
         return ResponseEntity.ok().contentType(MediaType.IMAGE_JPEG).body(image.get().getData());
     }
@@ -120,13 +114,28 @@ public class ImageController {
     ArrayNode nodes = mapper.createArrayNode();
     for (Image image : images) {
       ObjectNode objectNode = mapper.createObjectNode();
+
+      //id
       objectNode.put("id", image.getId());
+
+      //name
       objectNode.put("name", image.getName());
-      //type de l'image
-      //objectNode.put("type", image.getType());
-      //taille de l'image
-      /*String size = image.getWidth().toString() + "*" + image.getHeight().toString();
-      objectNode.put("size", size);*/
+
+      //type
+      int index_type = image.getName().lastIndexOf(".") + 1;
+      String type = image.getName().substring(index_type);
+      MediaType mediaType = MediaType.IMAGE_JPEG;
+      if(type.equals(MediaType.IMAGE_PNG.toString())){
+        mediaType = MediaType.IMAGE_PNG;
+      }
+      objectNode.put("type", mediaType.toString());
+
+      //size
+      String size = image.getWidth() + "*" + image.getHeight();
+      objectNode.put("size", size);
+
+      //weight
+      objectNode.put("weight", image.getWeight());
       nodes.add(objectNode);
     }
     return nodes;
@@ -150,8 +159,24 @@ public class ImageController {
     ArrayNode nodes = mapper.createArrayNode();
     for (Image img : images) {
       ObjectNode objectNode = mapper.createObjectNode();
-      objectNode.put("id", img.getId());
-      objectNode.put("name", img.getName());
+      objectNode.put("id", image.getId());
+      objectNode.put("name", image.getName());
+
+      //type
+      int index_type = image.getName().lastIndexOf(".") + 1;
+      String type = image.getName().substring(index_type);
+      MediaType mediaType = MediaType.IMAGE_JPEG;
+      if(type.equals(MediaType.IMAGE_PNG.toString())){
+        mediaType = MediaType.IMAGE_PNG;
+      }
+      objectNode.put("type", mediaType.toString());
+
+      //taille
+      String size = image.getWidth() + "*" + image.getHeight();
+      objectNode.put("size", size);
+
+      //poids
+      objectNode.put("weight", image.getWeight());
       nodes.add(objectNode);
     }
     return new ResponseEntity<ArrayNode>(nodes, HttpStatus.OK);
