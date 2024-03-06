@@ -21,6 +21,7 @@ public class Image {
   private int width;
   private int height;
   private byte[] data;
+  private Long similarityScore;  // field only used when doing similarity search
 
   public Image(final String name, final byte[] data) {
 
@@ -49,7 +50,7 @@ public class Image {
   }
 
 // Another constructor to the Image class, with most fields already known, to be used when retrieving data from the database
-public Image(final Long id, final String name, final int weight, final int width, final int height, final byte[] data) {
+public Image(final Long id, final String name, final int weight, final int width, final int height, final byte[] data, final Long similarityScore) {
     this.id = id;
     this.name = name;
     this.histogram2D = null;
@@ -58,6 +59,7 @@ public Image(final Long id, final String name, final int weight, final int width
     this.width = width;
     this.height = height;
     this.data = data;
+    this.similarityScore = similarityScore;
 }
 
 private int[] create2DHistogram(Planar<GrayF32> imageHsv) {

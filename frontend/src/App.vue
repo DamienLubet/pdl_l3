@@ -9,9 +9,6 @@
           <router-link to="/">Home</router-link>
         </li>
         <li>
-          <router-link to="/gallery">Gallery</router-link>
-        </li>
-        <li>
           <router-link to="/upload">Upload</router-link>
         </li>
         <li>
