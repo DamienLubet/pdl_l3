@@ -1,6 +1,9 @@
 <script setup lang="ts">
-import { defineProps } from 'vue';
+import { defineProps, ref} from 'vue';
 import { api } from '@/http-api';
+
+const selectedChart = ref<string>('histogram2D');
+const inputNumber = ref<number>(0);
 
 const props = defineProps<{ id: number }>()
 console.log("getting id: " + props.id);
@@ -20,6 +23,7 @@ imgElt.setAttribute("src", (reader.result as string));
 .catch(e => {
 console.log(e.message);
 });
+
 </script>
 
 <template>
@@ -42,8 +46,34 @@ console.log(e.message);
 <!-- metadata de l'image -->
 
 <!-- images similaires -->
+<div class="flex-container">
+    <!-- Barre de sélection d'options -->
+    <div class="input-group">
+      <label for="chartType">Choisir le type de graphique :</label>
+      <select v-model="selectedChart" id="chartType">
+        <option value="histogram2D">Histogramme 2D</option>
+        <option value="histogram3D">Histogramme 3D</option>
+      </select>
+    </div>
+
+    <!-- Barre pour saisir un nombre -->
+    <div class="input-group">
+      <label for="inputNumber">Entrer un nombre :</label>
+      <input type="number" v-model="inputNumber" id="inputNumber" min="0">
+    </div>
+  </div>
 </div>
 
 </template>
 
-<style></style>
+<style scoped>
+  .flex-container {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .input-group {
+    flex: 1;
+    margin-right: 10px; /* Espace entre les deux groupes d'entrées */
+  }
+</style>
