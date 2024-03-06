@@ -2,7 +2,7 @@
 </script>
 
 <template>
-  <div id="app">
+  <div class="app">
     <nav>
       <ul>
         <li>
@@ -30,7 +30,7 @@ background-color: #141414;
 color: white;
 }
 
-app {
+.app {
 text-align: center;
 font-family: Arial, Helvetica, sans-serif;
 
