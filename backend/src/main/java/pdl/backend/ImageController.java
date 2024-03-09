@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import javax.print.attribute.standard.Media;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -105,6 +106,13 @@ public class ImageController {
     String contentType = file.getContentType();
     if (!contentType.equals(MediaType.IMAGE_JPEG.toString()) && !contentType.equals(MediaType.IMAGE_PNG.toString())) {
       return new ResponseEntity<>("Only JPEG/PNG file format supported", HttpStatus.UNSUPPORTED_MEDIA_TYPE);
+    }
+
+    String originalFilename = file.getOriginalFilename();
+
+    // Vérifier si le nom de fichier existe déjà dans la base de données
+    if (dbController.existsImageWithName(originalFilename)) {
+      return new ResponseEntity<>("Image with the same name already exists", HttpStatus.CONFLICT);
     }
 
     try {
