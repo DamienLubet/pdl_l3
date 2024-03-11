@@ -149,4 +149,7 @@ private int getTranche(int i, int tailleTranche, int tailleTotale) {
   public int getHeight() {
     return this.height;
   }
+  public long getSimilarityScore(){
+    return this.similarityScore;
+  }
 }

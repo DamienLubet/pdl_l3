@@ -183,5 +183,15 @@ private byte[] readData(String fileName) {
 
   }
 
+  public boolean existsImageWithName(String originalFilename) {
+    try {
+        String sqlRequest = "SELECT COUNT(*) FROM images WHERE name = ?";
+        int count = jdbcTemplate.queryForObject(sqlRequest, Integer.class, originalFilename);
+        return count > 0;
+    } catch (Exception e) {
+        e.printStackTrace();
+        return false;
+    }
+}
 
 }

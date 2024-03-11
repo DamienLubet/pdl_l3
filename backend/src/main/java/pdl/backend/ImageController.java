@@ -1,12 +1,15 @@
 package pdl.backend;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
+import javax.print.attribute.standard.Media;
+
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.fasterxml.jackson.databind.util.JSONPObject;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -71,13 +74,16 @@ public class ImageController {
     }
   }
 
-  @RequestMapping(value = "/images/{id}", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
+  @RequestMapping(value = "/images/{id}", method = RequestMethod.GET, produces = {MediaType.IMAGE_JPEG_VALUE, MediaType.IMAGE_PNG_VALUE})
   public ResponseEntity<?> getImage(@PathVariable("id") long id) {
 
     Optional<Image> image = dbController.retrieve(id);
 
     if (image.isPresent()) {
-      return ResponseEntity.ok().contentType(MediaType.IMAGE_JPEG).body(image.get().getData());
+      int index_type = image.get().getName().lastIndexOf(".") + 1;
+      String type = image.get().getName().substring(index_type);
+      String contentType = type.equalsIgnoreCase("png") ? MediaType.IMAGE_PNG_VALUE : MediaType.IMAGE_JPEG_VALUE;
+      return ResponseEntity.ok().contentType(MediaType.parseMediaType(contentType)).body(image.get().getData());
     }
     return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
   }
@@ -98,8 +104,15 @@ public class ImageController {
   public ResponseEntity<?> addImage(@RequestParam("file") MultipartFile file, RedirectAttributes redirectAttributes) {
 
     String contentType = file.getContentType();
-    if (!contentType.equals(MediaType.IMAGE_JPEG.toString())) {
-      return new ResponseEntity<>("Only JPEG file format supported", HttpStatus.UNSUPPORTED_MEDIA_TYPE);
+    if (!contentType.equals(MediaType.IMAGE_JPEG.toString()) && !contentType.equals(MediaType.IMAGE_PNG.toString())) {
+      return new ResponseEntity<>("Only JPEG/PNG file format supported", HttpStatus.UNSUPPORTED_MEDIA_TYPE);
+    }
+
+    String originalFilename = file.getOriginalFilename();
+
+    // Vérifier si le nom de fichier existe déjà dans la base de données
+    if (dbController.existsImageWithName(originalFilename)) {
+      return new ResponseEntity<>("Image with the same name already exists", HttpStatus.CONFLICT);
     }
 
     try {
@@ -117,11 +130,78 @@ public class ImageController {
     ArrayNode nodes = mapper.createArrayNode();
     for (Image image : images) {
       ObjectNode objectNode = mapper.createObjectNode();
+
+      //id
       objectNode.put("id", image.getId());
+
+      //name
       objectNode.put("name", image.getName());
+
+      //type
+      int index_type = image.getName().lastIndexOf(".") + 1;
+      String type = image.getName().substring(index_type);
+      MediaType mediaType = MediaType.IMAGE_JPEG;
+      if(type.equals("png")){
+        mediaType = MediaType.IMAGE_PNG;
+      }
+      objectNode.put("type", mediaType.toString());
+
+      //size
+      String size = image.getWidth() + "*" + image.getHeight();
+      objectNode.put("size", size);
+
+      //weight
+      objectNode.put("weight", image.getWeight());
       nodes.add(objectNode);
     }
     return nodes;
   }
+  
+  @RequestMapping(value = "/images/{id}/similar", method = RequestMethod.GET, produces = "application/json")
+  @ResponseBody
+  public ResponseEntity<?> getSimilarImageList(@PathVariable("id") long id, @RequestParam int n, 
+                                               @RequestParam  String descr) {
 
+    Optional<Image> optionalImage = dbController.retrieve(id);
+    if (!optionalImage.isPresent()) {
+      return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+    }
+    Image img = optionalImage.get();
+    if(!(descr.equals("2D") || descr.equals("3D"))){
+      return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+    }
+
+    List<Image> images = dbController.getSimilar(img, n, descr);
+    ArrayNode nodes = mapper.createArrayNode();
+    for (Image image : images) {
+      ObjectNode objectNode = mapper.createObjectNode();
+      
+      //id
+      objectNode.put("id", image.getId());
+      
+      //name
+      objectNode.put("name", image.getName());
+
+      //type
+      int index_type = image.getName().lastIndexOf(".") + 1;
+      String type = image.getName().substring(index_type);
+      MediaType mediaType = MediaType.IMAGE_JPEG;
+      if(type.equals("png")){
+        mediaType = MediaType.IMAGE_PNG;
+      }
+      objectNode.put("type", mediaType.toString());
+
+      //size
+      String size = image.getWidth() + "*" + image.getHeight();
+      objectNode.put("size", size);
+
+      //weight
+      objectNode.put("weight", image.getWeight());
+      
+      //similarity score
+      objectNode.put("similarity score", image.getSimilarityScore());
+      nodes.add(objectNode);
+    }
+    return new ResponseEntity<ArrayNode>(nodes, HttpStatus.OK);
+  }
 }
