@@ -20,4 +20,7 @@ export const api = {
   getImage: (id: number): Promise<Blob> => requests.get(`images/${id}`, { responseType: "blob" }),
   createImage: (form: FormData): Promise<string> => requests.post('images', form),
   deleteImage: (id: number): Promise<void> => requests.delete(`images/${id}`),
+  getSimilar: (id: number, n: number, descr: string): Promise<ImageType[]> =>
+    requests.get(`images/${id}/similar?n=${n}&descr=${descr}`, {}),
+  
 };

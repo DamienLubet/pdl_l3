@@ -50,8 +50,6 @@ function changeIndex(delta: number) {
             <Image v-for="index in displayedIndexs" :id="imageList[index].id" :key="imageList[index].id" />
             <button class="boutonCarrousel" style="margin-left: -4vw;" @click="changeIndex(1)">&gt</button>
         </div>
-        <div>
-        </div>
 
     </div>
 </template>
