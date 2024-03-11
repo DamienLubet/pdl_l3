@@ -23,6 +23,17 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import boofcv.io.image.ConvertBufferedImage;
+import boofcv.io.image.UtilImageIO;
+import boofcv.struct.image.GrayU8;
+import boofcv.struct.image.GrayF32;
+import boofcv.struct.image.Planar;
+import java.io.InputStream;
+import javax.imageio.ImageIO;
+import java.util.Date;
+
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
 
 import java.nio.file.DirectoryIteratorException;
 import java.nio.file.DirectoryStream;
@@ -139,6 +150,12 @@ public class ImageController {
     }
     
     try {
+       InputStream is = new ByteArrayInputStream(file.getBytes());
+      BufferedImage buffImg = ImageIO.read(is);
+      Planar<GrayF32> imageRgb =  ConvertBufferedImage.convertFromPlanar(buffImg, null, true, GrayF32.class);
+      if (imageRgb.getNumBands() != 3) {
+      return new ResponseEntity<>("Only images with 3 bands are supported", HttpStatus.UNSUPPORTED_MEDIA_TYPE);
+      }
       dbController.create(new Image(file.getOriginalFilename(), file.getBytes()));
     } catch (IOException e) {
       return new ResponseEntity<>("Failure to read file", HttpStatus.NO_CONTENT);
