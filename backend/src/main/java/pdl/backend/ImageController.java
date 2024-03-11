@@ -157,18 +157,17 @@ public class ImageController {
     return nodes;
   }
   
-                      
-  @RequestMapping(value = "/images/{id}/similar?number={n}&descriptor={descr}", method = RequestMethod.GET, produces = "application/json")
+  @RequestMapping(value = "/images/{id}/similar", method = RequestMethod.GET, produces = "application/json")
   @ResponseBody
-  public ResponseEntity<?> getSimilarImageList(@PathVariable("id") long id, @PathVariable("n") int n, 
-                                               @PathVariable("descr") String descr) {
+  public ResponseEntity<?> getSimilarImageList(@PathVariable("id") long id, @RequestParam int n, 
+                                               @RequestParam  String descr) {
 
     Optional<Image> optionalImage = dbController.retrieve(id);
     if (!optionalImage.isPresent()) {
       return new ResponseEntity<>(HttpStatus.NOT_FOUND);
     }
     Image img = optionalImage.get();
-    if(descr.equals("2D") || descr.equals("3D")){
+    if(!(descr.equals("2D") || descr.equals("3D"))){
       return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
     }
 
