@@ -77,9 +77,10 @@ public Image(final Long id, final String name, final int weight, final int width
 }
 
 private int[] create2DHistogram(Planar<GrayF32> imageHsv) {
-    // int[][] histo = new int[36][10];
-    // histo[x][y] = histo[x*36 + y]
-    int[] histo2 = new int[360];
+    // int[][] histo = new int[360][101];
+    // int[][] histo = new int[120][101];
+    // histo[x][y] = histo[x*120 + y]
+    int[] histo2 = new int[12120];
     try {
       for (int y = 0; y<imageHsv.height; y++) {
         for (int x = 0; x<imageHsv.width; x++) {
@@ -88,7 +89,7 @@ private int[] create2DHistogram(Planar<GrayF32> imageHsv) {
 
             float sat = imageHsv.getBand(1).get(x,y);
             int satInt = (int)(sat * 100);
-            histo2[((getTranche(teinteInt, 10, 360)) * 10) + (getTranche(satInt, 10, 101))]++;
+            histo2[((getTranche(teinteInt, 3, 120)) * 101) + satInt]++;
         }
     }
     }
@@ -122,8 +123,8 @@ private int[] create3DHistogram(Planar<GrayF32> imageRgb) {
 
 private int getTranche(int i, int tailleTranche, int tailleTotale) {
   int x = i/tailleTranche;
-  if (x==(tailleTotale / tailleTranche)) {
-    x -= 1;
+  if (x>=(tailleTotale / tailleTranche)) {
+    x = (tailleTotale / tailleTranche) - 1;
   }
   return x;
 }
