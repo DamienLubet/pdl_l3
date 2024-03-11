@@ -8,6 +8,8 @@ import boofcv.struct.image.Planar;
 import boofcv.alg.color.ColorHsv;
 import java.io.InputStream;
 import javax.imageio.ImageIO;
+import java.util.Date;
+
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 
@@ -15,6 +17,7 @@ public class Image {
   private static Long count = Long.valueOf(0);
   private Long id;
   private String name;
+  private long timestamp;
   private int[] histogram2D;
   private int[] histogram3D;
   private int weight;
@@ -27,8 +30,19 @@ public class Image {
 
     try {
       id = count++;
-      this.name = name;
-      this.data = data;
+
+      // Si le nom a un timestamp dedans, alors on utilise ce timestamp, et on prend comme nom d'image le reste du string name
+      // sinon on prend le timestamp actuel et l'entiereté du string name comme nom
+      String[] parts = name.split("#");
+      if (parts.length == 2 ) {
+        this.timestamp = Long.valueOf(parts[0]);
+        this.name = parts[1];
+      }
+      else {
+        this.timestamp = new Date().getTime();
+        this.name = name;
+      }      
+
 
       InputStream is = new ByteArrayInputStream(data);
       BufferedImage buffImg = ImageIO.read(is);
@@ -38,7 +52,7 @@ public class Image {
 
       this.histogram2D = create2DHistogram(imageHsv);
       this.histogram3D = create3DHistogram(imageRgb);
-
+      
       this.width = imageRgb.width;
       this.height = imageRgb.height;
 
@@ -102,7 +116,6 @@ private int[] create3DHistogram(Planar<GrayF32> imageRgb) {
 
         }
     }
-    
     return histo;
 }
 
@@ -124,6 +137,9 @@ private int getTranche(int i, int tailleTranche, int tailleTotale) {
 
   public String getName() {
     return name;
+  }
+  public long getTimestamp() {
+    return timestamp;
   }
 
   public void setName(final String name) {

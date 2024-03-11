@@ -23,6 +23,17 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import boofcv.io.image.ConvertBufferedImage;
+import boofcv.io.image.UtilImageIO;
+import boofcv.struct.image.GrayU8;
+import boofcv.struct.image.GrayF32;
+import boofcv.struct.image.Planar;
+import java.io.InputStream;
+import javax.imageio.ImageIO;
+import java.util.Date;
+
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
 
 import java.nio.file.DirectoryIteratorException;
 import java.nio.file.DirectoryStream;
@@ -88,6 +99,34 @@ public class ImageController {
     return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
   }
 
+  // Nouvelle requête que l'on a ajouté pour les besoins du frontend
+  @RequestMapping(value = "/images/{id}/metadata", method = RequestMethod.GET, produces = "application/json")
+  public ArrayNode getImageMetadata(@PathVariable("id") long id) {
+
+    Optional<Image> img = dbController.retrieve(id);
+      ArrayNode nodes = mapper.createArrayNode();
+
+    if (img.isPresent()) {
+      Image image = img.get();
+      ObjectNode objectNode = mapper.createObjectNode();
+      objectNode.put("id", image.getId());
+      objectNode.put("name", image.getName());
+      int index_type = image.getName().lastIndexOf(".") + 1;
+      String type = image.getName().substring(index_type);
+      MediaType mediaType = MediaType.IMAGE_JPEG;
+      if(type.equals("png")){
+        mediaType = MediaType.IMAGE_PNG;
+      }
+      objectNode.put("type", mediaType.toString());
+      String size = image.getWidth() + "*" + image.getHeight();
+      objectNode.put("size", size);
+      objectNode.put("weight", image.getWeight());
+      nodes.add(objectNode);
+    }    
+    return nodes;
+
+  }
+
   @RequestMapping(value = "/images/{id}", method = RequestMethod.DELETE)
   public ResponseEntity<?> deleteImage(@PathVariable("id") long id) {
 
@@ -100,6 +139,8 @@ public class ImageController {
     return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
   }
 
+  
+
   @RequestMapping(value = "/images", method = RequestMethod.POST)
   public ResponseEntity<?> addImage(@RequestParam("file") MultipartFile file, RedirectAttributes redirectAttributes) {
 
@@ -107,15 +148,14 @@ public class ImageController {
     if (!contentType.equals(MediaType.IMAGE_JPEG.toString()) && !contentType.equals(MediaType.IMAGE_PNG.toString())) {
       return new ResponseEntity<>("Only JPEG/PNG file format supported", HttpStatus.UNSUPPORTED_MEDIA_TYPE);
     }
-
-    String originalFilename = file.getOriginalFilename();
-
-    // Vérifier si le nom de fichier existe déjà dans la base de données
-    if (dbController.existsImageWithName(originalFilename)) {
-      return new ResponseEntity<>("Image with the same name already exists", HttpStatus.CONFLICT);
-    }
-
+    
     try {
+       InputStream is = new ByteArrayInputStream(file.getBytes());
+      BufferedImage buffImg = ImageIO.read(is);
+      Planar<GrayF32> imageRgb =  ConvertBufferedImage.convertFromPlanar(buffImg, null, true, GrayF32.class);
+      if (imageRgb.getNumBands() != 3) {
+      return new ResponseEntity<>("Only images with 3 bands are supported", HttpStatus.UNSUPPORTED_MEDIA_TYPE);
+      }
       dbController.create(new Image(file.getOriginalFilename(), file.getBytes()));
     } catch (IOException e) {
       return new ResponseEntity<>("Failure to read file", HttpStatus.NO_CONTENT);

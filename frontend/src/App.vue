@@ -17,7 +17,7 @@
       </ul>
     </nav>
 
-    <div>
+    <div id="contentContainer">
       <h1>PDL - L3</h1>
       <router-view />
     </div>
@@ -26,14 +26,21 @@
 
 <style>
 body {
-background-color: #141414;
-color: white;
+background: rgb(238,174,202);
+background: radial-gradient(circle, rgba(238,174,202,1) 0%, rgba(148,187,233,1) 100%);
 }
 
-.app {
-text-align: center;
-font-family: Arial, Helvetica, sans-serif;
+#app {
+  
+  text-align: center;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #2c3e50;
+}
 
+#contentContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 ul {
