@@ -116,7 +116,6 @@ private int[] create3DHistogram(Planar<GrayF32> imageRgb) {
 
         }
     }
-    
     return histo;
 }
 
