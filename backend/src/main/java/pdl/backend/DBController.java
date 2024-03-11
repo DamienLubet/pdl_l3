@@ -70,7 +70,7 @@ private byte[] readData(String fileName) {
                         int height = rs.getInt("height");   
                         byte[] data = this.readData(name);
 
-                        return new Image(id,name, weight, width, height, data);
+                        return new Image(id,name, weight, width, height, data, Long.valueOf(-1));
       
                       });
 
@@ -88,7 +88,6 @@ private byte[] readData(String fileName) {
   }
 
   public List<Image> retrieveAll() {
-    // TODO
     try {
       String sqlRequest = "SELECT id, name, histogram2D, histogram3D, weight, width, height FROM images";
       List<Image> imgList = jdbcTemplate
@@ -99,7 +98,7 @@ private byte[] readData(String fileName) {
                         int width = rs.getInt("width");
                         int height = rs.getInt("height");   
 
-                        return new Image(id,name, weight, width, height, null);
+                        return new Image(id,name, weight, width, height, null, Long.valueOf(-1));
       
                       });
 
@@ -153,5 +152,46 @@ private byte[] readData(String fileName) {
 
   }
 
+  public List<Image> getSimilar(final Image img, int n, String descr) {
+
+    // Get the vector of img
+
+    String sqlRequest=  "SELECT id, name, histogram2D, histogram3D, weight, width, height, ";
+    sqlRequest +=   "(histogram"+descr+" <-> (SELECT histogram"+descr+" FROM images WHERE id = "+img.getId()+")) ";
+    sqlRequest +=    "as similarity FROM images WHERE id != " + img.getId();
+    sqlRequest +=     " ORDER BY similarity LIMIT "+n;
+
+    try {  
+    List<Image> imgList = jdbcTemplate
+                      .query(sqlRequest, (rs, rowNum) -> {
+                        Long id = Long.valueOf(rs.getInt("id"));
+                        String name = rs.getString("name");
+                        int weight = rs.getInt("weight");
+                        int width = rs.getInt("width");
+                        int height = rs.getInt("height");   
+                        Long similarityScore = rs.getLong("similarity");
+                        System.out.println(img.getName() + " similarity score with "+ name + " = " + similarityScore);
+                        return new Image(id,name, weight, width, height, null, similarityScore);
+      
+                      });
+      return imgList;
+    }
+    catch (Exception e) {
+      e.printStackTrace();
+      return null;
+    }
+
+  }
+
+  public boolean existsImageWithName(String originalFilename) {
+    try {
+        String sqlRequest = "SELECT COUNT(*) FROM images WHERE name = ?";
+        int count = jdbcTemplate.queryForObject(sqlRequest, Integer.class, originalFilename);
+        return count > 0;
+    } catch (Exception e) {
+        e.printStackTrace();
+        return false;
+    }
+}
 
 }
