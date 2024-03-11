@@ -107,14 +107,7 @@ public class ImageController {
     if (!contentType.equals(MediaType.IMAGE_JPEG.toString()) && !contentType.equals(MediaType.IMAGE_PNG.toString())) {
       return new ResponseEntity<>("Only JPEG/PNG file format supported", HttpStatus.UNSUPPORTED_MEDIA_TYPE);
     }
-
-    String originalFilename = file.getOriginalFilename();
-
-    // Vérifier si le nom de fichier existe déjà dans la base de données
-    if (dbController.existsImageWithName(originalFilename)) {
-      return new ResponseEntity<>("Image with the same name already exists", HttpStatus.CONFLICT);
-    }
-
+    
     try {
       dbController.create(new Image(file.getOriginalFilename(), file.getBytes()));
     } catch (IOException e) {

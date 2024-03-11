@@ -9,6 +9,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Date;
 import java.util.Optional;
 import java.nio.file.Files;
 import java.io.IOException;
@@ -33,42 +34,58 @@ public class DBController implements InitializingBean {
         // Create table
         jdbcTemplate
                 .execute(
-    "CREATE TABLE IF NOT EXISTS images (id INT PRIMARY KEY, name VARCHAR(40), histogram2D vector(360), histogram3D vector(15625), weight INT, width INT, height INT)");
+    "CREATE TABLE IF NOT EXISTS images (id INT PRIMARY KEY,timestamp VARCHAR(30), name VARCHAR(40), histogram2D vector(360), histogram3D vector(15625), weight INT, width INT, height INT)");
     }
 
     public void insertImage(Image img) throws Exception {
         // Insert rows
-        jdbcTemplate.update("INSERT INTO images VALUES (?, ?, ?, ?, ?, ?, ?)", img.getId(), img.getName(), 
+        // Pour pouvoir gérer plusieurs images avec le même nom, une image de nom name sera stockée sur le serveur dans le fichier timestamp#name
+        jdbcTemplate.update("INSERT INTO images VALUES (?, ?, ?, ?, ?, ?, ?, ?)", img.getId(), img.getTimestamp(), img.getName(), 
                 img.getHistogram2D(), img.getHistogram3D(), img.getWeight(), img.getWidth(),
                 img.getHeight());
     }
 
 
 
-private byte[] readData(String fileName) {
+private byte[] readData(String fileName, String timestamp) {
       File imgFile = new File("./src/main/resources/images/" + fileName);
+      File imgFileWithTimestamp = new File("./src/main/resources/images/" + timestamp + "#" + fileName);
+      byte[] fileContent = null;
 
-            byte[] fileContent = null;
+      // on vérifie si il existe un fichier avec le timestamp, ce n'est pas forcément le cas (pour les images qui étaient dans le dossier avant le démarrage du serveur
+      if (imgFileWithTimestamp.exists()) {
+            try {
+                fileContent = Files.readAllBytes(imgFileWithTimestamp.toPath());
+            }
+            catch (IOException e) {
+                e.printStackTrace();
+            }
+            return fileContent; 
+      }
+      else {
             try {
                 fileContent = Files.readAllBytes(imgFile.toPath());
             }
             catch (IOException e) {
                 e.printStackTrace();
             }
-            return fileContent;  
-        }
+            return fileContent;
+      }   
+}
+        
 
 
   public Optional<Image> retrieve(final long id) {
     try {
-      String sqlRequest = "SELECT name, histogram2D, histogram3D, weight, width, height FROM images WHERE id = " + id;
+      String sqlRequest = "SELECT timestamp, name, histogram2D, histogram3D, weight, width, height FROM images WHERE id = " + id;
       Image img = jdbcTemplate
                       .queryForObject(sqlRequest, (rs, rowNum) -> {
                         String name = rs.getString("name");
                         int weight = rs.getInt("weight");
                         int width = rs.getInt("width");
-                        int height = rs.getInt("height");   
-                        byte[] data = this.readData(name);
+                        int height = rs.getInt("height");
+                        String timestamp = rs.getString("timestamp");  
+                        byte[] data = this.readData(name, timestamp);
 
                         return new Image(id,name, weight, width, height, data, Long.valueOf(-1));
       
@@ -123,7 +140,7 @@ private byte[] readData(String fileName) {
     // Ajouter dans le dossier images/
     try {
       
-      File imgFile = new File("./src/main/resources/images/" + img.getName());
+      File imgFile = new File("./src/main/resources/images/" + img.getTimestamp() + "#" + img.getName());
       Files.write(imgFile.toPath(), img.getData());
       
     }
