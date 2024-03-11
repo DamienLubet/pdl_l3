@@ -88,6 +88,34 @@ public class ImageController {
     return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
   }
 
+  // Nouvelle requête que l'on a ajouté pour les besoins du frontend
+  @RequestMapping(value = "/images/{id}/metadata", method = RequestMethod.GET, produces = "application/json")
+  public ArrayNode getImageMetadata(@PathVariable("id") long id) {
+
+    Optional<Image> img = dbController.retrieve(id);
+      ArrayNode nodes = mapper.createArrayNode();
+
+    if (img.isPresent()) {
+      Image image = img.get();
+      ObjectNode objectNode = mapper.createObjectNode();
+      objectNode.put("id", image.getId());
+      objectNode.put("name", image.getName());
+      int index_type = image.getName().lastIndexOf(".") + 1;
+      String type = image.getName().substring(index_type);
+      MediaType mediaType = MediaType.IMAGE_JPEG;
+      if(type.equals("png")){
+        mediaType = MediaType.IMAGE_PNG;
+      }
+      objectNode.put("type", mediaType.toString());
+      String size = image.getWidth() + "*" + image.getHeight();
+      objectNode.put("size", size);
+      objectNode.put("weight", image.getWeight());
+      nodes.add(objectNode);
+    }    
+    return nodes;
+
+  }
+
   @RequestMapping(value = "/images/{id}", method = RequestMethod.DELETE)
   public ResponseEntity<?> deleteImage(@PathVariable("id") long id) {
 
@@ -99,6 +127,8 @@ public class ImageController {
     }
     return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
   }
+
+  
 
   @RequestMapping(value = "/images", method = RequestMethod.POST)
   public ResponseEntity<?> addImage(@RequestParam("file") MultipartFile file, RedirectAttributes redirectAttributes) {
