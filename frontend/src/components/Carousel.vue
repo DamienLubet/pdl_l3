@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { api } from '@/http-api';
 import { ImageType } from '@/image'
 import Image from './Image.vue';
+import router from "@/router";
 
 const imageList = ref<ImageType[]>([]);
 const displayedIndexs = ref<number[]>([]);
@@ -35,6 +36,11 @@ function changeIndex(delta: number) {
     }
     console.log(displayedIndexs.value)
 }
+
+function showImage(id: number) {
+  router.push({ name: 'options', params: { id: id } })
+}
+
 </script>
 
 <template>
@@ -47,7 +53,7 @@ function changeIndex(delta: number) {
             <button class="boutonCarrousel" style="margin-right: -4vw;" @click="changeIndex(-1)">
                 &lt;
             </button>
-            <Image v-for="index in displayedIndexs" :id="imageList[index].id" :key="imageList[index].id" />
+            <Image v-for="index in displayedIndexs" :id="imageList[index].id" :key="imageList[index].id" @click="showImage(imageList[index].id)"/>
             <button class="boutonCarrousel" style="margin-left: -4vw;" @click="changeIndex(1)">&gt</button>
         </div>
 
