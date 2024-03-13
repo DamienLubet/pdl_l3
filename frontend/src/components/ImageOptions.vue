@@ -3,10 +3,12 @@ import { defineProps, ref } from 'vue';
 import { api } from '@/http-api';
 import { ImageType } from '@/image';
 import Image from './Image.vue';
+import router from "@/router";
 
 const selectedChart = ref<string>('histogram2D');
 const inputNumber = ref<number>(0);
 const imageSimilaireList = ref<ImageType[]>([]);
+const image = ref<ImageType | null>(null);
 
 const props = defineProps<{ id: number }>()
 console.log("getting id: " + props.id);
@@ -25,28 +27,6 @@ api.getImage(props.id)
 .catch(e => {
     console.log(e.message);
 });
-
-// // Calcul des paires d'images similaires
-// const imagePairs = ref<ImageType[][]>([]);
-// const updateImagePairs = () => {
-//   const pairs: ImageType[][] = [];
-//   for (let i = 0; i < imageList.value.length; i += 2) {
-//     const pair: ImageType[] = [];
-//     if (i < imageList.value.length) {
-//       pair.push(imageList.value[i]);
-//     }
-//     if (i + 1 < imageList.value.length) {
-//       pair.push(imageList.value[i + 1]);
-//     }
-//     pairs.push(pair);
-//   }
-//   imagePairs.value = pairs;
-// };
-
-// // Observer les changements dans la liste des images similaires
-// watch(imageList, () => {
-//   updateImagePairs();
-// });
 
 const handleSubmit = () => {
     console.log('Type de graphique sélectionné :', selectedChart.value);
@@ -76,10 +56,40 @@ const deleteImg = () => {
         if (imgElt !== null) {
           imgElt.remove();
         }
+        router.push('/');
       })
       .catch(e => {
         console.log(e.message);
       });
+};
+
+const saveImage = () => {
+  api.getMetadata(props.id)
+    .then((data : ImageType[]) => {
+      console.log("Détails de l'image récupérés :", data);
+      const imageData = data[0]; // Accédez au premier élément du tableau
+      if (imageData && imageData.name) {
+        const imgElt = document.getElementById("imgOptions-" + props.id);
+        if (imgElt) {
+          const imgSrc = imgElt.getAttribute("src");
+          if (imgSrc) {
+            const link = document.createElement('a');
+            link.href = imgSrc;
+            link.download = imageData.name; // Utilisez imageData.name pour obtenir le nom de l'image
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+          } else {
+            console.error("Source de l'image non trouvée");
+          }
+        }
+      } else {
+        console.error("Les détails de l'image sont indisponibles");
+      }
+    })
+    .catch(e => {
+      console.log(e.message);
+    });
 };
 
 </script>
@@ -94,7 +104,7 @@ const deleteImg = () => {
 </div>
 <div>
 <button @click="deleteImg">Supprimer</button>
-<button>Enregistrer</button>
+<button @click="saveImage">Enregistrer</button>
 </div>
 
 
