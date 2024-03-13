@@ -34,7 +34,7 @@ public class DBController implements InitializingBean {
         // Create table
         jdbcTemplate
                 .execute(
-    "CREATE TABLE IF NOT EXISTS images (id INT PRIMARY KEY,timestamp VARCHAR(30), name VARCHAR(40), histogram2D vector(360), histogram3D vector(15625), weight INT, width INT, height INT)");
+    "CREATE TABLE IF NOT EXISTS images (id INT PRIMARY KEY,timestamp VARCHAR(30), name VARCHAR(40), histogram2D vector(12120), histogram3D vector(15625), weight INT, width INT, height INT)");
     }
 
     public void insertImage(Image img) throws Exception {
