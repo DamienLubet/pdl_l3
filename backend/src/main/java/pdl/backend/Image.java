@@ -43,7 +43,6 @@ public class Image {
         this.name = name;
       }      
 
-
       InputStream is = new ByteArrayInputStream(data);
       BufferedImage buffImg = ImageIO.read(is);
       Planar<GrayF32> imageRgb =  ConvertBufferedImage.convertFromPlanar(buffImg, null, true, GrayF32.class);
@@ -57,6 +56,7 @@ public class Image {
       this.height = imageRgb.height;
 
       this.weight = (data.length) / 1000; // on stock le poids en KB donc on divise le nombre de bytes par 1000
+      this.data = data;
     }
     catch (Exception e) {
       e.printStackTrace();
