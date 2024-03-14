@@ -30,8 +30,7 @@ background: rgb(238,174,202);
 background: radial-gradient(circle, rgba(238,174,202,1) 0%, rgba(148,187,233,1) 100%);
 }
 
-#app {
-  
+.app {
   text-align: center;
   font-family: Arial, Helvetica, sans-serif;
   color: #2c3e50;
@@ -43,12 +42,14 @@ background: radial-gradient(circle, rgba(238,174,202,1) 0%, rgba(148,187,233,1) 
   align-items: center;
 }
 
-ul {
-list-style-type: none;
-margin: 0;
-padding: 0;
-overflow: hidden;
-background-color: #333;
+.app ul {
+  list-style-type: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: #333;
+  display: flex;
+  justify-content: center; /* Centrer les éléments de la liste horizontalement */
 }
 
 li {
