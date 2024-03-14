@@ -3,7 +3,7 @@
 
 <template>
   <div class="app">
-    <nav>
+    <nav >
       <ul>
         <li>
           <router-link to="/">Home</router-link>
@@ -18,7 +18,6 @@
     </nav>
 
     <div id="contentContainer">
-      <h1>PDL - L3</h1>
       <router-view />
     </div>
   </div>
@@ -28,40 +27,58 @@
 body {
 background: rgb(238,174,202);
 background: radial-gradient(circle, rgba(238,174,202,1) 0%, rgba(148,187,233,1) 100%);
+margin: 0;
+padding: 0;
 }
 
 .app {
   text-align: center;
   font-family: Arial, Helvetica, sans-serif;
-  color: #2c3e50;
+  color: #2c3e50;  
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 #contentContainer {
   display: flex;
+  height: 80vh;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
 }
 
 .app ul {
   list-style-type: none;
   margin: 0;
   padding: 0;
+  margin-top: 1vh;
+  width: 30vw;
   overflow: hidden;
-  background-color: #333;
-  display: flex;
-  justify-content: center; /* Centrer les éléments de la liste horizontalement */
+background: rgba( 255, 255, 255, 0.25 );
+    box-shadow: 0 8px 32px 0 rgba( 31, 38, 135, 0.37 );
+
+    backdrop-filter: blur( 4px );
+    -webkit-backdrop-filter: blur( 4px );
+    border-radius: 10px;
+    border: 1px solid rgba( 255, 255, 255, 0.18 );
+    display: flex;
+  justify-content: space-around; /* Centrer les éléments de la liste horizontalement */
 }
 
-li {
-float: left;
-}
 
 li a {
 display: block;
-color: white;
+color: black;
+font-weight: bold;
+font-size: 120%;
 text-align: center;
 padding: 14px 16px;
 text-decoration: none;
+transition-duration: 0.3s;
+}
+li a:hover {
+  transform: scale(90%);
 }
 
 .error {
