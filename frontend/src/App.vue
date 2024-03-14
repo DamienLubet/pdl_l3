@@ -12,7 +12,7 @@
         <router-link to="/upload">Upload</router-link>
         </li>
         <li>
-          <router-link to="carousel">Carousel</router-link>
+          <router-link to="/carousel">Carousel</router-link>
         </li>
       </ul>
     </nav>

@@ -22,5 +22,6 @@ export const api = {
   deleteImage: (id: number): Promise<void> => requests.delete(`images/${id}`),
   getSimilar: (id: number, n: number, descr: string): Promise<ImageType[]> =>
     requests.get(`images/${id}/similar?n=${n}&descr=${descr}`, {}),
+  getMetadata: (id: number): Promise<ImageType[]> => requests.get(`images/${id}/metadata`, {}),
   
 };

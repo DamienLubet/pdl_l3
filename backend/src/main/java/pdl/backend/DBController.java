@@ -3,7 +3,7 @@ package pdl.backend;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.RowMapper;  
+import org.springframework.jdbc.core.RowMapper;
 
 import org.springframework.stereotype.Repository;
 
@@ -12,93 +12,88 @@ import java.util.Map;
 import java.util.Date;
 import java.util.Optional;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.io.IOException;
 import java.io.File;
 import java.io.FileOutputStream;
 
 import org.springframework.core.io.ClassPathResource;
 
-
-
 @Repository
 public class DBController implements InitializingBean {
 
-    @Autowired
-    private JdbcTemplate jdbcTemplate;
+  @Autowired
+  private JdbcTemplate jdbcTemplate;
 
-    @Override
-    public void afterPropertiesSet() throws Exception {
-        // Drop table
-        jdbcTemplate.execute("DROP TABLE IF EXISTS images");
-            
-        // Create table
-        jdbcTemplate
-                .execute(
-    "CREATE TABLE IF NOT EXISTS images (id INT PRIMARY KEY,timestamp VARCHAR(30), name VARCHAR(40), histogram2D vector(12120), histogram3D vector(15625), weight INT, width INT, height INT)");
-    }
+  @Override
+  public void afterPropertiesSet() throws Exception {
+    // Drop table
+    jdbcTemplate.execute("DROP TABLE IF EXISTS images");
 
-    public void insertImage(Image img) throws Exception {
-        // Insert rows
-        // Pour pouvoir gérer plusieurs images avec le même nom, une image de nom name sera stockée sur le serveur dans le fichier timestamp#name
-        jdbcTemplate.update("INSERT INTO images VALUES (?, ?, ?, ?, ?, ?, ?, ?)", img.getId(), img.getTimestamp(), img.getName(), 
-                img.getHistogram2D(), img.getHistogram3D(), img.getWeight(), img.getWidth(),
-                img.getHeight());
-    }
+    // Create table
+    jdbcTemplate
+        .execute(
+            "CREATE TABLE IF NOT EXISTS images (id INT PRIMARY KEY,timestamp VARCHAR(30), name VARCHAR(40), histogram2D vector(12120), histogram3D vector(15625), weight INT, width INT, height INT)");
+  }
 
+  public void insertImage(Image img) throws Exception {
+    // Insert rows
+    // Pour pouvoir gérer plusieurs images avec le même nom, une image de nom name
+    // sera stockée sur le serveur dans le fichier timestamp#name
+    jdbcTemplate.update("INSERT INTO images VALUES (?, ?, ?, ?, ?, ?, ?, ?)", img.getId(), img.getTimestamp(),
+        img.getName(),
+        img.getHistogram2D(), img.getHistogram3D(), img.getWeight(), img.getWidth(),
+        img.getHeight());
+  }
 
+  private byte[] readData(String fileName, String timestamp) {
+    File imgFile = new File("./src/main/resources/images/" + fileName);
+    File imgFileWithTimestamp = new File("./src/main/resources/images/" + timestamp + "#" + fileName);
+    byte[] fileContent = null;
 
-private byte[] readData(String fileName, String timestamp) {
-      File imgFile = new File("./src/main/resources/images/" + fileName);
-      File imgFileWithTimestamp = new File("./src/main/resources/images/" + timestamp + "#" + fileName);
-      byte[] fileContent = null;
-
-      // on vérifie si il existe un fichier avec le timestamp, ce n'est pas forcément le cas (pour les images qui étaient dans le dossier avant le démarrage du serveur
-      if (imgFileWithTimestamp.exists()) {
-            try {
-                fileContent = Files.readAllBytes(imgFileWithTimestamp.toPath());
-            }
-            catch (IOException e) {
-                e.printStackTrace();
-            }
-            return fileContent; 
+    // on vérifie si il existe un fichier avec le timestamp, ce n'est pas forcément
+    // le cas (pour les images qui étaient dans le dossier avant le démarrage du
+    // serveur
+    if (imgFileWithTimestamp.exists()) {
+      try {
+        fileContent = Files.readAllBytes(imgFileWithTimestamp.toPath());
+      } catch (IOException e) {
+        e.printStackTrace();
       }
-      else {
-            try {
-                fileContent = Files.readAllBytes(imgFile.toPath());
-            }
-            catch (IOException e) {
-                e.printStackTrace();
-            }
-            return fileContent;
-      }   
-}
-        
-
+      return fileContent;
+    } else {
+      try {
+        fileContent = Files.readAllBytes(imgFile.toPath());
+      } catch (IOException e) {
+        e.printStackTrace();
+      }
+      return fileContent;
+    }
+  }
 
   public Optional<Image> retrieve(final long id) {
     try {
-      String sqlRequest = "SELECT timestamp, name, histogram2D, histogram3D, weight, width, height FROM images WHERE id = " + id;
+      String sqlRequest = "SELECT timestamp, name, histogram2D, histogram3D, weight, width, height FROM images WHERE id = "
+          + id;
       Image img = jdbcTemplate
-                      .queryForObject(sqlRequest, (rs, rowNum) -> {
-                        String name = rs.getString("name");
-                        int weight = rs.getInt("weight");
-                        int width = rs.getInt("width");
-                        int height = rs.getInt("height");
-                        String timestamp = rs.getString("timestamp");  
-                        byte[] data = this.readData(name, timestamp);
+          .queryForObject(sqlRequest, (rs, rowNum) -> {
+            String name = rs.getString("name");
+            int weight = rs.getInt("weight");
+            int width = rs.getInt("width");
+            int height = rs.getInt("height");
+            String timestamp = rs.getString("timestamp");
+            byte[] data = this.readData(name, timestamp);
 
-                        return new Image(id,name, weight, width, height, data, Long.valueOf(-1));
-      
-                      });
+            return new Image(id, name, weight, width, height, data, Long.valueOf(-1));
+
+          });
 
       if (img == null || img.getData() == null) {
         return Optional.empty();
-      }
-      else {
+      } else {
         return Optional.of(img);
       }
-    }
-    catch (Exception e) {
+    } catch (Exception e) {
       e.printStackTrace();
       return Optional.empty();
     }
@@ -108,62 +103,66 @@ private byte[] readData(String fileName, String timestamp) {
     try {
       String sqlRequest = "SELECT id, name, histogram2D, histogram3D, weight, width, height FROM images";
       List<Image> imgList = jdbcTemplate
-                      .query(sqlRequest, (rs, rowNum) -> {
-                        Long id = Long.valueOf(rs.getInt("id"));
-                        String name = rs.getString("name");
-                        int weight = rs.getInt("weight");
-                        int width = rs.getInt("width");
-                        int height = rs.getInt("height");   
+          .query(sqlRequest, (rs, rowNum) -> {
+            Long id = Long.valueOf(rs.getInt("id"));
+            String name = rs.getString("name");
+            int weight = rs.getInt("weight");
+            int width = rs.getInt("width");
+            int height = rs.getInt("height");
 
-                        return new Image(id,name, weight, width, height, null, Long.valueOf(-1));
-      
-                      });
+            return new Image(id, name, weight, width, height, null, Long.valueOf(-1));
 
-      
+          });
+
       return imgList;
-    }
-    catch (Exception e) {
+    } catch (Exception e) {
       e.printStackTrace();
       return null;
     }
-    }
+  }
 
   public void create(final Image img) {
     // Ajouter dans la base de données
     try {
       this.insertImage(img);
-    }
-    catch (Exception e) {
+    } catch (Exception e) {
       e.printStackTrace();
     }
 
     // Ajouter dans le dossier images/
     try {
-      
+      byte[] imageData = img.getData();
+      if (imageData == null) {
+        System.err.println("Image data is null.");
+        return;
+      }
+
       File imgFile = new File("./src/main/resources/images/" + img.getTimestamp() + "#" + img.getName());
-      Files.write(imgFile.toPath(), img.getData());
-      
-    }
-    catch (Exception e) {
+      Path filePath = imgFile.toPath();
+      if (filePath == null) {
+        System.err.println("File path is null.");
+        return;
+      }
+
+      Files.write(filePath, imageData);
+    } catch (Exception e) {
       e.printStackTrace();
     }
-    return ;
   }
 
   public void update(final Image img, final String[] params) {
     // TODO
-    return ;
+    return;
   }
 
   public void delete(final Image img) {
     // // TODO
-    try {    
+    try {
       jdbcTemplate.execute("DELETE FROM images WHERE id = " + img.getId());
       // Supprimer du dossier
       File imgFile = new File("./src/main/resources/images/" + img.getName());
       imgFile.delete();
-    }
-    catch (Exception e) {
+    } catch (Exception e) {
       e.printStackTrace();
     }
 
@@ -173,27 +172,27 @@ private byte[] readData(String fileName, String timestamp) {
 
     // Get the vector of img
 
-    String sqlRequest=  "SELECT id, name, histogram2D, histogram3D, weight, width, height, ";
-    sqlRequest +=   "(histogram"+descr+" <-> (SELECT histogram"+descr+" FROM images WHERE id = "+img.getId()+")) ";
-    sqlRequest +=    "as similarity FROM images WHERE id != " + img.getId();
-    sqlRequest +=     " ORDER BY similarity LIMIT "+n;
+    String sqlRequest = "SELECT id, name, histogram2D, histogram3D, weight, width, height, ";
+    sqlRequest += "(histogram" + descr + " <-> (SELECT histogram" + descr + " FROM images WHERE id = " + img.getId()
+        + ")) ";
+    sqlRequest += "as similarity FROM images WHERE id != " + img.getId();
+    sqlRequest += " ORDER BY similarity LIMIT " + n;
 
-    try {  
-    List<Image> imgList = jdbcTemplate
-                      .query(sqlRequest, (rs, rowNum) -> {
-                        Long id = Long.valueOf(rs.getInt("id"));
-                        String name = rs.getString("name");
-                        int weight = rs.getInt("weight");
-                        int width = rs.getInt("width");
-                        int height = rs.getInt("height");   
-                        Long similarityScore = rs.getLong("similarity");
-                        System.out.println(img.getName() + " similarity score with "+ name + " = " + similarityScore);
-                        return new Image(id,name, weight, width, height, null, similarityScore);
-      
-                      });
+    try {
+      List<Image> imgList = jdbcTemplate
+          .query(sqlRequest, (rs, rowNum) -> {
+            Long id = Long.valueOf(rs.getInt("id"));
+            String name = rs.getString("name");
+            int weight = rs.getInt("weight");
+            int width = rs.getInt("width");
+            int height = rs.getInt("height");
+            Long similarityScore = rs.getLong("similarity");
+            System.out.println(img.getName() + " similarity score with " + name + " = " + similarityScore);
+            return new Image(id, name, weight, width, height, null, similarityScore);
+
+          });
       return imgList;
-    }
-    catch (Exception e) {
+    } catch (Exception e) {
       e.printStackTrace();
       return null;
     }
@@ -202,13 +201,13 @@ private byte[] readData(String fileName, String timestamp) {
 
   public boolean existsImageWithName(String originalFilename) {
     try {
-        String sqlRequest = "SELECT COUNT(*) FROM images WHERE name = ?";
-        int count = jdbcTemplate.queryForObject(sqlRequest, Integer.class, originalFilename);
-        return count > 0;
+      String sqlRequest = "SELECT COUNT(*) FROM images WHERE name = ?";
+      int count = jdbcTemplate.queryForObject(sqlRequest, Integer.class, originalFilename);
+      return count > 0;
     } catch (Exception e) {
-        e.printStackTrace();
-        return false;
+      e.printStackTrace();
+      return false;
     }
-}
+  }
 
 }
