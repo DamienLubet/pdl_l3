@@ -47,7 +47,7 @@ function showImage(id: number) {
     <div id="carousel" style="display: flex; flex-direction: column; align-items: center; justify-content: start;">
 
         <h3 style="color: black;">Carousel</h3>
-        
+        <p>Click onto an image to open the options</p>
         <div id="imagesContainer" style=" width: 60vw; height: 35vh; position: relative; display: flex; flex-direction: row;
     align-items: center; justify-content: center;  color: white; ">
             <button class="boutonCarrousel" style="margin-right: -4vw;" @click="changeIndex(-1)">

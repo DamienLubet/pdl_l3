@@ -42,10 +42,12 @@ padding: 0;
 
 #contentContainer {
   display: flex;
-  height: 80vh;
+  height: 90vh;
+  margin-top: 5vh;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: start;
+  margin-bottom: 2vh;
 }
 
 .app ul {
@@ -54,6 +56,7 @@ padding: 0;
   padding: 0;
   margin-top: 1vh;
   width: 30vw;
+  height: 5vh;
   overflow: hidden;
 background: rgba( 255, 255, 255, 0.25 );
     box-shadow: 0 8px 32px 0 rgba( 31, 38, 135, 0.37 );
@@ -63,6 +66,7 @@ background: rgba( 255, 255, 255, 0.25 );
     border-radius: 10px;
     border: 1px solid rgba( 255, 255, 255, 0.18 );
     display: flex;
+    align-items: center;
   justify-content: space-around; /* Centrer les éléments de la liste horizontalement */
 }
 

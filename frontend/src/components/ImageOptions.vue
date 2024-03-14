@@ -5,10 +5,10 @@ import { ImageType } from '@/image';
 import Image from './Image.vue';
 import router from "@/router";
 
-const selectedChart = ref<string>('histogram2D');
-const inputNumber = ref<number>(0);
+const selectedChart = ref<string>('2D');
+const inputNumber = ref<number>(1);
 const imageSimilaireList = ref<ImageType[]>([]);
-const image = ref<ImageType | null>(null);
+const imageData = ref<ImageType | null>(null);
 
 const props = defineProps<{ id: number }>()
 console.log("getting id: " + props.id);
@@ -27,6 +27,15 @@ api.getImage(props.id)
 .catch(e => {
     console.log(e.message);
 });
+
+api.getMetadata(props.id)
+    .then((data : ImageType[]) => {
+      console.log("Détails de l'image récupérés :", data);
+       imageData.value = data[0]; // Accédez au premier élément du tableau
+    })
+    .catch(e => {
+        console.log(e);
+    });
 
 const handleSubmit = () => {
     console.log('Type de graphique sélectionné :', selectedChart.value);
@@ -65,18 +74,15 @@ const deleteImg = () => {
 };
 
 const saveImage = () => {
-  api.getMetadata(props.id)
-    .then((data : ImageType[]) => {
-      console.log("Détails de l'image récupérés :", data);
-      const imageData = data[0]; // Accédez au premier élément du tableau
-      if (imageData && imageData.name) {
+  
+      if (imageData.value && imageData.value.name) {
         const imgElt = document.getElementById("imgOptions-" + props.id);
         if (imgElt) {
           const imgSrc = imgElt.getAttribute("src");
           if (imgSrc) {
             const link = document.createElement('a');
             link.href = imgSrc;
-            link.download = imageData.name; // Utilisez imageData.name pour obtenir le nom de l'image
+            link.download = imageData.value.name; // Utilisez imageData.name pour obtenir le nom de l'image
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
@@ -87,157 +93,101 @@ const saveImage = () => {
       } else {
         console.error("Les détails de l'image sont indisponibles");
       }
-    })
-    .catch(e => {
-      console.log(e.message);
-    });
 };
 
 </script>
 
 <template>
-<div style="height: 70vh; display: flex; flex-direction: column; align-items: center; justify-content: center">
+<div class="container">
 <!-- image en gros -->
-<img style="width: 40vw; height: 20vw; border-radius: 10px; " :id="'imgOptions-' + id">
-<div style="width: 40vw; display:flex; flex-direction: row; justify-content: space-between; align-items: center">
-<div>
-<p style="color: white;">Image n° {{ props.id }}</p>
-</div>
-<div>
-<button @click="deleteImg">Supprimer</button>
-<button @click="saveImage">Enregistrer</button>
-</div>
+  <img style="width: 40vw; height: 20vw; border-radius: 10px; " :id="'imgOptions-' + id">
+  <div class="imageContainer" style="margin-top: 2vh; background: rgba( 255, 255, 255, 0.25 )">
 
+  <div style="width: 40vw; display:flex; flex-direction: row; justify-content: space-between; align-items: center">
+    <div>
+      <p >Image n° {{ props.id }}</p>
+    </div>
+    <div v-if="imageData != null" style="display: flex">
+        <p style="margin-right: 1vw">{{ imageData!.name }}</p>
+        <p style="margin-right: 1vw">{{ imageData!.size }}</p>
+        <p>{{ imageData!.weight }} KB</p>
 
-</div>
-<!-- bouton pour supprimer l'image -->
-<!-- bouton pour enregistrer l'image -->
-<!-- metadata de l'image -->
+    </div>
+    <div style="display:flex">
 
-<!-- images similaires -->
-<div class="flex-container">
+      <svg @click="deleteImg" style="cursor: pointer; margin-right: 10px" width="24px" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path d="M135.2 17.7L128 32H32C14.3 32 0 46.3 0 64S14.3 96 32 96H416c17.7 0 32-14.3 32-32s-14.3-32-32-32H320l-7.2-14.3C307.4 6.8 296.3 0 284.2 0H163.8c-12.1 0-23.2 6.8-28.6 17.7zM416 128H32L53.2 467c1.6 25.3 22.6 45 47.9 45H346.9c25.3 0 46.3-19.7 47.9-45L416 128z"/></svg>
+      <svg @click="saveImage" style="cursor:pointer" width="24px" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M288 32c0-17.7-14.3-32-32-32s-32 14.3-32 32V274.7l-73.4-73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0l128-128c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L288 274.7V32zM64 352c-35.3 0-64 28.7-64 64v32c0 35.3 28.7 64 64 64H448c35.3 0 64-28.7 64-64V416c0-35.3-28.7-64-64-64H346.5l-45.3 45.3c-25 25-65.5 25-90.5 0L165.5 352H64zm368 56a24 24 0 1 1 0 48 24 24 0 1 1 0-48z"/></svg>
+    </div>
+  </div>
+
+  
+  </div>
+
     
     <!-- Barre de sélection d'options -->
-    <div class="input-titre">
-      <h1 style="font-size: 12px; text-align: center;">Images similaires :</h1>
+    <div class="imageContainer" style="margin-top: 1vh; background: rgba( 255, 200, 255, 0.25 )">
+
+    <h1 style="font-size: 150%; text-align: center;">Images similaires :</h1>
+
+    <div style="width: 40vw; height: 8vh; display:flex; flex-direction: row; justify-content: space-between; align-items: center">
+      <div style="width:10vw ;display: flex; flex-direction: column; align-items: center; justify-content: center; height: 8vh; max-height: 8vh; min-height: 8vh">
+        <label for="inputNumber" style="display: block;">Entrer un nombre :</label>
+        <input style="background-color: transparent; border-radius: 5px; border: 1px solid white ; width: 5vw; text-align: center; font-size: 120%" type="number" v-model="inputNumber" id="inputNumber" min="0" max=imageList.length>
+      </div> 
+
+      <div style="width:10vw ;display: flex; flex-direction: column; align-items: center; justify-content: center; height: 8vh; max-height: 8vh; min-height: 8vh">
+          <p>Type d'histogramme</p>
+          <div style="height: 5vh;width: 10vw; border: 1px solid white; border-radius: 10px">
+            <button @click="selectedChart = '2D'" :style="{fontSize: '100%', borderRadius: '10px', width: '50%' ,background: selectedChart === '2D' ? '#219ebc' : 'transparent', border: 'none'}">2D</button>
+            <button @click="selectedChart = '3D'" :style="{fontSize: '100%',borderRadius: '10px',width: '50%' ,background: selectedChart === '3D' ? '#219ebc' : 'transparent', border: 'none'}">3D</button>
+          </div>
+      </div>
+      <div style="width:10vw ;display: flex; flex-direction: column; align-items: center; justify-content: center; height: 8vh; max-height: 8vh; min-height: 8vh">
+          <svg width="2vw" fill="black" @click="handleSubmit" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" style="cursor: pointer;"><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg>
+      </div>
     </div>
-
-    <!-- Barre pour saisir un nombre -->
-    <div class="input-number">
-      <label for="inputNumber" style="display: block;">Entrer un nombre :</label>
-      <input type="number" v-model="inputNumber" id="inputNumber" min="0" max=imageList.length>
-    </div> 
-     
-    <form @submit.prevent="handleSubmit" class="form-example">
-      <!-- Barre de sélection d'options -->
-      <div class="input-graph">
-        <label for="chartType" style="margin-right: 10px;">Histogramme :</label>
-        <div class="radio-buttons">
-          <input type="radio" id="chartType2D" value="2D" v-model="selectedChart" checked>
-          <label for="chartType2D">2D</label>
-  
-          <input type="radio" id="chartType3D" value="3D" v-model="selectedChart">
-          <label for="chartType3D">3D</label>
         </div>
-      </div>
 
-
-      
-      <!-- Barre pour rechercher -->  
-      <div class="submit" style="margin-top: 10px;">
-        <input id="submitInput" type="submit" value="Search" style="display: none;"/>
-        <svg width="20" fill="red" onclick="document.getElementById('submitInput').click()" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" style="cursor: pointer;"><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg>
-      </div>
-    </form>
-</div>  
-
-<div class="afficher-Image">
+     <div class="afficher-Image">
     
-    <figure v-for="image in imageSimilaireList"  :key="image.id">
-      <figcaption></figcaption>
+    <figure class="imageContainer" :style="{background: 'rgba( 255, 255, 255, 0.25 )'}" v-for="image in imageSimilaireList"  :key="image.id">
       <Image :id="image.id" />
       <figcaption>Score de similarité : {{ image.score }}</figcaption>
     </figure>
-  </div>   
+  </div> 
+</div>  
+
+  
 
 
-</div>
     
     
 
 </template>
 
 <style scoped>
-  .flex-container {
-    display: flex;
-    justify-content: space-between;
-    inline-size: 1000px;
-    position: relative;
-  }
-
-  .input-titre {
-    font-family: Calibri (Body);
-    letter-spacing: 2px;
-    font-size: 14px;
-    text-align: center;
-  }
   
-  .input-number {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    margin-right: 10px; /* Espace entre les deux groupes d'entrées */
-    position: absolute;
-    top: 50%;
-    left: 70%;
-    transform: translate(-50%, -50%);
-    width: 1000px;
+  .container {
+ display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 10px;
   }
 
-  .input-number label {
-    margin-right: 10px;
+  .imageContainer {
+    backdrop-filter: blur( 4px );
+    -webkit-backdrop-filter: blur( 4px );
+    border-radius: 10px;
+    border: 1px solid rgba( 255, 255, 255, 0.18 );
+    padding: 10px;
   }
-  
-  .input-graph {
-    flex: 1;
-    display: flex;
-    align-items: center;    
-    margin-top: 10px;
-    position: absolute;
-    top: 50%;
-    left: 70%;
-    transform: translate(-50%, -50%);
-  }
-
-  .input-graph label {
-  margin-right: 10px;
-}
-
-  .input-graph div {
-  margin-top: 5px; /* Espace entre les boutons radio */
-  }
-
-  .radio-buttons {
-    display: flex;
-  }
-  
-  .radio-buttons input[type="radio"] {
-    margin-right: 10px;
-  }
-  
-  .submit {
-    position: absolute;
-    top: 50%;
-    left: 90%;
-    transform: translate(-50%, -50%);
-  }
+ 
 
   .afficher-Image {
     overflow-x: auto;
     overflow-y: hidden;
+    margin-top: 3vh;
     width: 40vw; /* Plus, bien-sur, la largeur et hauteur du bloc que tu modifiera par la suite */
     height: 350px;
     display: flex;
-    align-items: center;
+    align-items: end;
   }
 </style>
