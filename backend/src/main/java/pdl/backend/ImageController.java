@@ -239,7 +239,7 @@ public class ImageController {
       objectNode.put("weight", image.getWeight());
       
       //similarity score
-      objectNode.put("similarity score", image.getSimilarityScore());
+      objectNode.put("score", image.getSimilarityScore());
       nodes.add(objectNode);
     }
     return new ResponseEntity<ArrayNode>(nodes, HttpStatus.OK);
