@@ -44,16 +44,16 @@ function showImage(id: number) {
 </script>
 
 <template>
-    <div id="carousel" style="display: flex; flex-direction: column; align-items: center;">
+    <div id="carousel" style="display: flex; flex-direction: column; align-items: center; justify-content: start;">
 
-        <h3 style="color: white;">Carousel</h3>
+        <h3 style="color: black;">Carousel</h3>
         
         <div id="imagesContainer" style=" width: 60vw; height: 35vh; position: relative; display: flex; flex-direction: row;
     align-items: center; justify-content: center;  color: white; ">
             <button class="boutonCarrousel" style="margin-right: -4vw;" @click="changeIndex(-1)">
                 &lt;
             </button>
-            <Image v-for="index in displayedIndexs" :id="imageList[index].id" :key="imageList[index].id" @click="showImage(imageList[index].id)"/>
+            <Image style="cursor: pointer" v-for="index in displayedIndexs" :id="imageList[index].id" :key="imageList[index].id" @click="showImage(imageList[index].id)"/>
             <button class="boutonCarrousel" style="margin-left: -4vw;" @click="changeIndex(1)">&gt</button>
         </div>
 
