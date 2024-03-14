@@ -138,8 +138,8 @@ const saveImage = () => {
       <div style="width:10vw ;display: flex; flex-direction: column; align-items: center; justify-content: center; height: 8vh; max-height: 8vh; min-height: 8vh">
           <p>Type d'histogramme</p>
           <div style="height: 5vh;width: 10vw; border: 1px solid white; border-radius: 10px">
-            <button @click="selectedChart = '2D'" :style="{fontSize: '100%', borderRadius: '10px', width: '50%' ,background: selectedChart === '2D' ? '#219ebc' : 'transparent', border: 'none'}">2D</button>
-            <button @click="selectedChart = '3D'" :style="{fontSize: '100%',borderRadius: '10px',width: '50%' ,background: selectedChart === '3D' ? '#219ebc' : 'transparent', border: 'none'}">3D</button>
+            <button @click="selectedChart = '2D'" :style="{fontSize: '100%', borderRadius: '10px', width: '50%' , height: '100%', background: selectedChart === '2D' ? '#219ebc' : 'transparent', border: 'none'}">2D</button>
+            <button @click="selectedChart = '3D'" :style="{fontSize: '100%',borderRadius: '10px',width: '50%' , height: '100%', background: selectedChart === '3D' ? '#219ebc' : 'transparent', border: 'none'}">3D</button>
           </div>
       </div>
       <div style="width:10vw ;display: flex; flex-direction: column; align-items: center; justify-content: center; height: 8vh; max-height: 8vh; min-height: 8vh">
