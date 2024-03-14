@@ -35,6 +35,7 @@ const handleSubmit = () => {
     // api.getSimilarImages(selectedChart.value, inputNumber.value).then((data) => { ... });
     api.getSimilar(props.id, inputNumber.value, selectedChart.value)
     .then((data) => {
+        console.log("Détails de l'image récupérés :", data);
         imageSimilaireList.value = data;
         console.log("TTTTT");
         console.log(imageSimilaireList.value);
@@ -143,10 +144,17 @@ const saveImage = () => {
 </div>
   
 
-  <div class="afficher-Image">
-        <Image v-for="image in imageSimilaireList" :id="image.id" :key="image.id" />
-    </div>         
-  </div>
+<div class="afficher-Image">
+    
+    <figure v-for="image in imageSimilaireList"  :key="image.id">
+      <figcaption></figcaption>
+      <Image :id="image.id" />
+      <figcaption>Score de similarité : {{ image.score }}</figcaption>
+    </figure>
+  </div>   
+
+
+</div>
     
     
 
