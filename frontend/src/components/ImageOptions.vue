@@ -96,7 +96,7 @@ const saveImage = () => {
 </script>
 
 <template>
-<div style="display: flex; flex-direction: column; align-items: center; justify-content: center">
+<div style="height: 70vh; display: flex; flex-direction: column; align-items: center; justify-content: center">
 <!-- image en gros -->
 <img style="width: 40vw; height: 20vw; border-radius: 10px; " :id="'imgOptions-' + id">
 <div style="width: 40vw; display:flex; flex-direction: row; justify-content: space-between; align-items: center">
