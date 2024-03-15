@@ -44,36 +44,64 @@ public class ImageControllerTests {
 
 	@Test
 	@Order(2)
+	public void getImageMetadataShouldReturnSuccess() throws Exception {
+		this.mockMvc.perform(get("/images/0/metadata")).andDo(print()).andExpect(status().isOk())
+				.andExpect(content().contentType(MediaType.APPLICATION_JSON));
+	}
+
+	@Test
+	@Order(3)
+	public void getImageSimilarListShouldReturnSuccess() throws Exception {
+		this.mockMvc.perform(get("/images/0/similar?n=1&descr=2D")).andDo(print()).andExpect(status().isOk())
+				.andExpect(content().contentType(MediaType.APPLICATION_JSON));
+	}
+
+	@Test
+	@Order(4)
+	public void getImageSimilarListShouldReturnBadRequest() throws Exception {
+		this.mockMvc.perform(get("/images/0/similar?n=1&descr=4D")).andDo(print())
+			.andExpect(status().isBadRequest());
+	}
+
+	@Test
+	@Order(5)
+	public void getImageSimilarListShouldReturnNotFound() throws Exception {
+		this.mockMvc.perform(get("/images/999/similar?n=1&descr=2D")).andDo(print())
+			.andExpect(status().isNotFound());
+	}
+
+	@Test
+	@Order(6)
 	public void getImageShouldReturnNotFound() throws Exception {
 		this.mockMvc.perform(get("/images/999")).andDo(print()).andExpect(status().isNotFound());
 	}
 
 	@Test
-	@Order(3)
+	@Order(7)
 	public void getImageShouldReturnSuccess() throws Exception {
 		this.mockMvc.perform(get("/images/0")).andExpect(status().isOk());
 	}
 
 	@Test
-	@Order(4)
+	@Order(8)
 	public void deleteImagesShouldReturnMethodNotAllowed() throws Exception {
 	this.mockMvc.perform(delete("/images")).andDo(print()).andExpect(status().isMethodNotAllowed());
 	}
 
 	@Test
-	@Order(5)
+	@Order(9)
 	public void deleteImageShouldReturnNotFound() throws Exception {
 		this.mockMvc.perform(delete("/images/999")).andDo(print()).andExpect(status().isNotFound());
 	}
 
 	@Test
-	@Order(6)
+	@Order(10)
 	public void deleteImageShouldReturnSuccess() throws Exception {
 		this.mockMvc.perform(delete("/images/0")).andDo(print()).andExpect(status().isOk());
 	}
 
 	@Test
-	@Order(7)
+	@Order(11)
 	public void createImageShouldReturnSuccess() throws Exception {
 		final ClassPathResource imgFile = new ClassPathResource("test.jpg");
 		MockMultipartFile multipartFile = new MockMultipartFile("file", "test.jpg", "image/jpeg", imgFile.getInputStream());
@@ -82,11 +110,19 @@ public class ImageControllerTests {
 	}
 
 	@Test
-	@Order(8)
+	@Order(12)
 	public void createImageShouldReturnUnsupportedMediaType() throws Exception {
 		MockMultipartFile multipartFile = new MockMultipartFile("file", "test.jpg", "text/plain", "Test".getBytes());
 		this.mockMvc.perform(MockMvcRequestBuilders.multipart("/images").file(multipartFile)).andDo(print())
 				.andExpect(status().isUnsupportedMediaType());
 	}
 
+	@Test
+	@Order(13)
+	public void createImageGrayShouldReturnUnsupportedMediaType() throws Exception {
+		final ClassPathResource imgFile = new ClassPathResource("gray.jpg");
+		MockMultipartFile multipartFile = new MockMultipartFile("file", "gray.jpg", "image/jpeg", imgFile.getInputStream());
+		this.mockMvc.perform(MockMvcRequestBuilders.multipart("/images").file(multipartFile)).andDo(print())
+				.andExpect(status().isUnsupportedMediaType());
+	}
 }
