@@ -18,6 +18,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.dao.EmptyResultDataAccessException;
 
 @Repository
 public class DBController implements InitializingBean {
@@ -92,7 +93,10 @@ public class DBController implements InitializingBean {
         return Optional.empty();
       } else {
         return Optional.of(img);
-      }
+      }}
+      catch (EmptyResultDataAccessException e) {
+        // Aucun résultat trouvé pour l'ID spécifié
+        return Optional.empty();
     } catch (Exception e) {
       e.printStackTrace();
       return Optional.empty();
