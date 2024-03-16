@@ -68,7 +68,7 @@ public class ImageController {
      try { 
       
       
-      File directory = new File("./src/main/resources/images/" );
+      File directory = new File(dbController.getFolderPath());
 
       File[] files = directory.listFiles();
 

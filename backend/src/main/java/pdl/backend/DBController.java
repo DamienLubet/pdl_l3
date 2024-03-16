@@ -1,6 +1,7 @@
 package pdl.backend;
 
 import org.springframework.beans.factory.InitializingBean;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -26,6 +27,10 @@ public class DBController implements InitializingBean {
   @Autowired
   private JdbcTemplate jdbcTemplate;
 
+  @Value("${folder.path}")
+  String folderPath;  //Chemin du dossier d'images
+
+
   @Override
   public void afterPropertiesSet() throws Exception {
     // Drop table
@@ -48,8 +53,8 @@ public class DBController implements InitializingBean {
   }
 
   private byte[] readData(String fileName, String timestamp) {
-    File imgFile = new File("./src/main/resources/images/" + fileName);
-    File imgFileWithTimestamp = new File("./src/main/resources/images/" + timestamp + "#" + fileName);
+    File imgFile = new File(folderPath + fileName);
+    File imgFileWithTimestamp = new File(folderPath + timestamp + "#" + fileName);
     byte[] fileContent = null;
 
     // on vérifie si il existe un fichier avec le timestamp, ce n'est pas forcément
@@ -141,7 +146,7 @@ public class DBController implements InitializingBean {
         return;
       }
 
-      File imgFile = new File("./src/main/resources/images/" + img.getTimestamp() + "#" + img.getName());
+      File imgFile = new File(folderPath + img.getTimestamp() + "#" + img.getName());
       Path filePath = imgFile.toPath();
       if (filePath == null) {
         System.err.println("File path is null.");
@@ -164,7 +169,7 @@ public class DBController implements InitializingBean {
     try {
       jdbcTemplate.execute("DELETE FROM images WHERE id = " + img.getId());
       // Supprimer du dossier
-      File imgFile = new File("./src/main/resources/images/" + img.getName());
+      File imgFile = new File(folderPath + img.getName());
       imgFile.delete();
     } catch (Exception e) {
       e.printStackTrace();
@@ -214,4 +219,7 @@ public class DBController implements InitializingBean {
     }
   }
 
+  public String getFolderPath() {
+    return folderPath;
+}
 }
