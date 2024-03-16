@@ -146,6 +146,9 @@ private int getTranche(int i, int tailleTranche, int tailleTotale) {
   public void setName(final String name) {
     this.name = name;
   }
+  public void setTimestamp(final Long timestamp){
+    this.timestamp = timestamp;
+  }
 
   public byte[] getData() {
     return data;

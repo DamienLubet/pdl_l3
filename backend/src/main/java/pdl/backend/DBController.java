@@ -89,8 +89,9 @@ public class DBController implements InitializingBean {
             int height = rs.getInt("height");
             String timestamp = rs.getString("timestamp");
             byte[] data = this.readData(name, timestamp);
-
-            return new Image(id, name, weight, width, height, data, Long.valueOf(-1));
+            Image image = new Image(id, name, weight, width, height, data, Long.valueOf(-1));
+            image.setTimestamp(Long.valueOf(timestamp));
+            return image;
 
           });
 
