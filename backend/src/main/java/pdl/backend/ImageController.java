@@ -68,14 +68,20 @@ public class ImageController {
      try { 
       
       
-      File directory = new File("./src/main/resources/images/" );
+      File directory = new File(dbController.getFolderPath());
 
       File[] files = directory.listFiles();
 
       for (int i = 0; i<files.length; i++) {
-        byte[] data = Files.readAllBytes(files[i].toPath());
-        Image img = new Image(files[i].getName(), data);
-        dbController.insertImage(img);
+        if(files[i].isFile()){
+          byte[] data = Files.readAllBytes(files[i].toPath());
+          int index_type = files[i].getName().lastIndexOf(".");
+          String type = files[i].getName().substring(index_type);
+          if((type.equals(".png") || type.equals(".jpg") || type.equals(".jpeg"))){
+            Image img = new Image(files[i].getName(), data);
+            dbController.insertImage(img);
+          }
+        }
       }
     dbController.retrieve(1);
       

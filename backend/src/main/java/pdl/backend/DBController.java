@@ -1,6 +1,7 @@
 package pdl.backend;
 
 import org.springframework.beans.factory.InitializingBean;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -18,12 +19,17 @@ import java.io.File;
 import java.io.FileOutputStream;
 
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.dao.EmptyResultDataAccessException;
 
 @Repository
 public class DBController implements InitializingBean {
 
   @Autowired
   private JdbcTemplate jdbcTemplate;
+
+  @Value("${folder.path}")
+  String folderPath;  //Chemin du dossier d'images
+
 
   @Override
   public void afterPropertiesSet() throws Exception {
@@ -47,8 +53,8 @@ public class DBController implements InitializingBean {
   }
 
   private byte[] readData(String fileName, String timestamp) {
-    File imgFile = new File("./src/main/resources/images/" + fileName);
-    File imgFileWithTimestamp = new File("./src/main/resources/images/" + timestamp + "#" + fileName);
+    File imgFile = new File(folderPath + fileName);
+    File imgFileWithTimestamp = new File(folderPath + timestamp + "#" + fileName);
     byte[] fileContent = null;
 
     // on vérifie si il existe un fichier avec le timestamp, ce n'est pas forcément
@@ -83,8 +89,9 @@ public class DBController implements InitializingBean {
             int height = rs.getInt("height");
             String timestamp = rs.getString("timestamp");
             byte[] data = this.readData(name, timestamp);
-
-            return new Image(id, name, weight, width, height, data, Long.valueOf(-1));
+            Image image = new Image(id, name, weight, width, height, data, Long.valueOf(-1));
+            image.setTimestamp(Long.valueOf(timestamp));
+            return image;
 
           });
 
@@ -92,7 +99,10 @@ public class DBController implements InitializingBean {
         return Optional.empty();
       } else {
         return Optional.of(img);
-      }
+      }}
+      catch (EmptyResultDataAccessException e) {
+        // Aucun résultat trouvé pour l'ID spécifié
+        return Optional.empty();
     } catch (Exception e) {
       e.printStackTrace();
       return Optional.empty();
@@ -137,7 +147,7 @@ public class DBController implements InitializingBean {
         return;
       }
 
-      File imgFile = new File("./src/main/resources/images/" + img.getTimestamp() + "#" + img.getName());
+      File imgFile = new File(folderPath + img.getTimestamp() + "#" + img.getName());
       Path filePath = imgFile.toPath();
       if (filePath == null) {
         System.err.println("File path is null.");
@@ -156,12 +166,21 @@ public class DBController implements InitializingBean {
   }
 
   public void delete(final Image img) {
-    // // TODO
     try {
       jdbcTemplate.execute("DELETE FROM images WHERE id = " + img.getId());
       // Supprimer du dossier
-      File imgFile = new File("./src/main/resources/images/" + img.getName());
-      imgFile.delete();
+      // L'objet img a un timestamp valide a l'intérieur normalement, car il a été construit en appelant DBController.retrieve
+       
+      // on vérifie si il existe un fichier avec le timestamp, ce n'est pas forcément
+      // le cas (pour les images qui étaient dans le dossier avant le démarrage du
+      // serveur
+      File imgFile = new File(folderPath + img.getName());
+      File imgFileWithTimestamp = new File(folderPath + img.getTimestamp() + "#" + img.getName());
+      if (imgFileWithTimestamp.exists()) {
+        imgFileWithTimestamp.delete();
+      } else {
+        imgFile.delete();
+      }
     } catch (Exception e) {
       e.printStackTrace();
     }
@@ -210,4 +229,7 @@ public class DBController implements InitializingBean {
     }
   }
 
+  public String getFolderPath() {
+    return folderPath;
+}
 }
