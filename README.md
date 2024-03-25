@@ -9,6 +9,13 @@ export DATABASE_PASSWORD=password,
 en remplaçant name et password par les identifiants de votre base de données.
 /!\ Attention, le lancement du projet va réinitialiser la table 'images' de votre base de données.
 
+Générez l'intégralité du projet avec la commande :
+mvn clean install
+
+Lancez le serveur avec:
+mvn --projects backend spring-boot:run  
+
+
 ### Besoins implémentés
 Tous les besoins du noyau commun ont été implémentés, voici les spécifications:
 - Images avec le même nom: le projet supporte d'avoir plusieurs images avec le même nom sur le serveur. C'est fait en ajoutant le timestamp en préfixe du nom de l'image, pour pouvoir différencier plusieurs images ayant le même nom. On aura donc, sur le serveur, dans le dossier resources/images, des images avec un nom de la forme '12345678#image.png'.
