@@ -39,22 +39,22 @@ public class DBController implements InitializingBean {
     // Create table
     jdbcTemplate
         .execute(
-            "CREATE TABLE IF NOT EXISTS images (id INT PRIMARY KEY,timestamp VARCHAR(30), name VARCHAR(40), histogram2D vector(12120), histogram3D vector(15625), weight INT, width INT, height INT)");
+            "CREATE TABLE IF NOT EXISTS images (id INT PRIMARY KEY,timestamp VARCHAR(30), name VARCHAR(40), histogram2D vector(12120), histogram3D vector(15625), weight INT, width INT, height INT, owner VARCHAR(30))");
   }
 
   public void insertImage(Image img) throws Exception {
     // Insert rows
     // Pour pouvoir gérer plusieurs images avec le même nom, une image de nom name
     // sera stockée sur le serveur dans le fichier timestamp#name
-    jdbcTemplate.update("INSERT INTO images VALUES (?, ?, ?, ?, ?, ?, ?, ?)", img.getId(), img.getTimestamp(),
+    jdbcTemplate.update("INSERT INTO images VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", img.getId(), img.getTimestamp(),
         img.getName(),
         img.getHistogram2D(), img.getHistogram3D(), img.getWeight(), img.getWidth(),
-        img.getHeight());
+        img.getHeight(), img.getOwner());
   }
 
-  private byte[] readData(String fileName, String timestamp) {
-    File imgFile = new File(folderPath + fileName);
-    File imgFileWithTimestamp = new File(folderPath + timestamp + "#" + fileName);
+  private byte[] readData(String fileName, String timestamp, String owner) {
+    File imgFile = new File(folderPath + owner + "@" + fileName);
+    File imgFileWithTimestamp = new File(folderPath + owner + "@" + timestamp + "#" + fileName);
     byte[] fileContent = null;
 
     // on vérifie si il existe un fichier avec le timestamp, ce n'est pas forcément
@@ -79,7 +79,7 @@ public class DBController implements InitializingBean {
 
   public Optional<Image> retrieve(final long id) {
     try {
-      String sqlRequest = "SELECT timestamp, name, histogram2D, histogram3D, weight, width, height FROM images WHERE id = "
+      String sqlRequest = "SELECT timestamp, name, histogram2D, histogram3D, weight, width, height, owner FROM images WHERE id = "
           + id;
       Image img = jdbcTemplate
           .queryForObject(sqlRequest, (rs, rowNum) -> {
@@ -88,8 +88,9 @@ public class DBController implements InitializingBean {
             int width = rs.getInt("width");
             int height = rs.getInt("height");
             String timestamp = rs.getString("timestamp");
-            byte[] data = this.readData(name, timestamp);
-            Image image = new Image(id, name, weight, width, height, data, Long.valueOf(-1));
+            String owner = rs.getString("owner");
+            byte[] data = this.readData(name, timestamp, owner);
+            Image image = new Image(id, name, weight, width, height, data, Long.valueOf(-1), owner);
             image.setTimestamp(Long.valueOf(timestamp));
             return image;
 
@@ -111,7 +112,7 @@ public class DBController implements InitializingBean {
 
   public List<Image> retrieveAll() {
     try {
-      String sqlRequest = "SELECT id, name, histogram2D, histogram3D, weight, width, height FROM images";
+      String sqlRequest = "SELECT id, name, histogram2D, histogram3D, weight, width, height, owner FROM images";
       List<Image> imgList = jdbcTemplate
           .query(sqlRequest, (rs, rowNum) -> {
             Long id = Long.valueOf(rs.getInt("id"));
@@ -119,8 +120,10 @@ public class DBController implements InitializingBean {
             int weight = rs.getInt("weight");
             int width = rs.getInt("width");
             int height = rs.getInt("height");
+            String owner = rs.getString("owner");
 
-            return new Image(id, name, weight, width, height, null, Long.valueOf(-1));
+
+            return new Image(id, name, weight, width, height, null, Long.valueOf(-1), owner);
 
           });
 
@@ -191,7 +194,7 @@ public class DBController implements InitializingBean {
 
     // Get the vector of img
 
-    String sqlRequest = "SELECT id, name, histogram2D, histogram3D, weight, width, height, ";
+    String sqlRequest = "SELECT id, name, histogram2D, histogram3D, weight, width, height, owner, ";
     sqlRequest += "(histogram" + descr + " <-> (SELECT histogram" + descr + " FROM images WHERE id = " + img.getId()
         + ")) ";
     sqlRequest += "as similarity FROM images WHERE id != " + img.getId();
@@ -206,8 +209,9 @@ public class DBController implements InitializingBean {
             int width = rs.getInt("width");
             int height = rs.getInt("height");
             Long similarityScore = rs.getLong("similarity");
+            String owner = rs.getString("owner");
             System.out.println(img.getName() + " similarity score with " + name + " = " + similarityScore);
-            return new Image(id, name, weight, width, height, null, similarityScore);
+            return new Image(id, name, weight, width, height, null, similarityScore, owner);
 
           });
       return imgList;

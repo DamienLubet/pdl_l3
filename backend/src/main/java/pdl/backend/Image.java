@@ -25,22 +25,33 @@ public class Image {
   private int height;
   private byte[] data;
   private Long similarityScore;  // field only used when doing similarity search
+  private String owner;
 
   public Image(final String name, final byte[] data) {
 
     try {
       id = count++;
+      // nom de la forme owner@timestamp#name.jpg
+      String[] parts = name.split("@");
+      System.out.println("Parts[0] = " + parts[0]);
+            System.out.println("Parts[1] = " + parts[1]);
 
+      if (parts.length != 2) {
+        System.out.println("Erreur, l'image devrait avoir un @ dans son nom");
+        throw new Exception();
+      }
+      String owner = parts[0];
+      this.owner = owner;
       // Si le nom a un timestamp dedans, alors on utilise ce timestamp, et on prend comme nom d'image le reste du string name
       // sinon on prend le timestamp actuel et l'entiereté du string name comme nom
-      String[] parts = name.split("#");
+      parts = parts[1].split("#");
       if (parts.length == 2 ) {
         this.timestamp = Long.valueOf(parts[0]);
         this.name = parts[1];
       }
       else {
         this.timestamp = new Date().getTime();
-        this.name = name;
+        this.name = parts[0];
       }      
 
       InputStream is = new ByteArrayInputStream(data);
@@ -64,7 +75,7 @@ public class Image {
   }
 
 // Another constructor to the Image class, with most fields already known, to be used when retrieving data from the database
-public Image(final Long id, final String name, final int weight, final int width, final int height, final byte[] data, final Long similarityScore) {
+public Image(final Long id, final String name, final int weight, final int width, final int height, final byte[] data, final Long similarityScore, final String owner) {
     this.id = id;
     this.name = name;
     this.histogram2D = null;
@@ -74,6 +85,7 @@ public Image(final Long id, final String name, final int weight, final int width
     this.height = height;
     this.data = data;
     this.similarityScore = similarityScore;
+    this.owner = owner;
 }
 
 private int[] create2DHistogram(Planar<GrayF32> imageHsv) {
@@ -171,5 +183,8 @@ private int getTranche(int i, int tailleTranche, int tailleTotale) {
   }
   public long getSimilarityScore(){
     return this.similarityScore;
+  }
+  public String getOwner() {
+    return this.owner;
   }
 }
