@@ -27,8 +27,9 @@ public class Image {
   private Long similarityScore;  // field only used when doing similarity search
   private String owner;
 
+  // constructeur utilisé au démarrage du serveur pour indexer les images présentes physiquement sur le serveur
+  // dans la base de données
   public Image(final String name, final byte[] data) {
-
     try {
       id = count++;
       // nom de la forme owner@timestamp#name.jpg
@@ -72,6 +73,35 @@ public class Image {
     catch (Exception e) {
       e.printStackTrace();
     }
+  }
+  // constructeur utilisé lors d'une requête post pour ajouter une image au serveur
+  public Image(final String name, final byte[] data, final String owner) {
+    try {
+      id = count++;
+      this.owner = owner;
+      this.timestamp = new Date().getTime();
+      this.name = name;
+            
+
+      InputStream is = new ByteArrayInputStream(data);
+      BufferedImage buffImg = ImageIO.read(is);
+      Planar<GrayF32> imageRgb =  ConvertBufferedImage.convertFromPlanar(buffImg, null, true, GrayF32.class);
+      Planar<GrayF32> imageHsv = imageRgb.createSameShape();
+      ColorHsv.rgbToHsv(imageRgb, imageHsv);
+
+      this.histogram2D = create2DHistogram(imageHsv);
+      this.histogram3D = create3DHistogram(imageRgb);
+      
+      this.width = imageRgb.width;
+      this.height = imageRgb.height;
+
+      this.weight = (data.length) / 1000; // on stock le poids en KB donc on divise le nombre de bytes par 1000
+      this.data = data;
+    }
+    catch (Exception e) {
+      e.printStackTrace();
+    }
+
   }
 
 // Another constructor to the Image class, with most fields already known, to be used when retrieving data from the database

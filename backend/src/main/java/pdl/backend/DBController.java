@@ -150,7 +150,7 @@ public class DBController implements InitializingBean {
         return;
       }
 
-      File imgFile = new File(folderPath + img.getTimestamp() + "#" + img.getName());
+      File imgFile = new File(folderPath + img.getOwner() + '@' + img.getTimestamp() + "#" + img.getName());
       Path filePath = imgFile.toPath();
       if (filePath == null) {
         System.err.println("File path is null.");
@@ -163,10 +163,6 @@ public class DBController implements InitializingBean {
     }
   }
 
-  public void update(final Image img, final String[] params) {
-    // TODO
-    return;
-  }
 
   public void delete(final Image img) {
     try {
