@@ -25,23 +25,32 @@ public class Image {
   private int height;
   private byte[] data;
   private Long similarityScore;  // field only used when doing similarity search
+  private String owner;
 
+  // constructeur utilisé au démarrage du serveur pour indexer les images présentes physiquement sur le serveur
+  // dans la base de données
   public Image(final String name, final byte[] data) {
-
     try {
       id = count++;
+      // Deux possibilités, soit le nom est de la forme owner@timestamp#name.jpg, soit de la forme name.jpg
+      String[] parts = name.split("@");
 
-      // Si le nom a un timestamp dedans, alors on utilise ce timestamp, et on prend comme nom d'image le reste du string name
-      // sinon on prend le timestamp actuel et l'entiereté du string name comme nom
-      String[] parts = name.split("#");
-      if (parts.length == 2 ) {
+
+      if (parts.length == 1) {
+        // On est de la forme name.jpg
+        this.owner = "";
+        this.timestamp = new Date().getTime();
+        this.name = parts[0];
+      }
+      else {
+        // On est dans le cas où le nom est de la forme owner@timestamp#name.jpg
+        String owner = parts[0];
+        this.owner = owner;
+        parts = parts[1].split("#");
         this.timestamp = Long.valueOf(parts[0]);
         this.name = parts[1];
       }
-      else {
-        this.timestamp = new Date().getTime();
-        this.name = name;
-      }      
+           
 
       InputStream is = new ByteArrayInputStream(data);
       BufferedImage buffImg = ImageIO.read(is);
@@ -62,9 +71,38 @@ public class Image {
       e.printStackTrace();
     }
   }
+  // constructeur utilisé lors d'une requête post pour ajouter une image au serveur
+  public Image(final String name, final byte[] data, final String owner) {
+    try {
+      id = count++;
+      this.owner = owner;
+      this.timestamp = new Date().getTime();
+      this.name = name;
+            
+
+      InputStream is = new ByteArrayInputStream(data);
+      BufferedImage buffImg = ImageIO.read(is);
+      Planar<GrayF32> imageRgb =  ConvertBufferedImage.convertFromPlanar(buffImg, null, true, GrayF32.class);
+      Planar<GrayF32> imageHsv = imageRgb.createSameShape();
+      ColorHsv.rgbToHsv(imageRgb, imageHsv);
+
+      this.histogram2D = create2DHistogram(imageHsv);
+      this.histogram3D = create3DHistogram(imageRgb);
+      
+      this.width = imageRgb.width;
+      this.height = imageRgb.height;
+
+      this.weight = (data.length) / 1000; // on stock le poids en KB donc on divise le nombre de bytes par 1000
+      this.data = data;
+    }
+    catch (Exception e) {
+      e.printStackTrace();
+    }
+
+  }
 
 // Another constructor to the Image class, with most fields already known, to be used when retrieving data from the database
-public Image(final Long id, final String name, final int weight, final int width, final int height, final byte[] data, final Long similarityScore) {
+public Image(final Long id, final String name, final int weight, final int width, final int height, final byte[] data, final Long similarityScore, final String owner) {
     this.id = id;
     this.name = name;
     this.histogram2D = null;
@@ -74,6 +112,7 @@ public Image(final Long id, final String name, final int weight, final int width
     this.height = height;
     this.data = data;
     this.similarityScore = similarityScore;
+    this.owner = owner;
 }
 
 private int[] create2DHistogram(Planar<GrayF32> imageHsv) {
@@ -171,5 +210,8 @@ private int getTranche(int i, int tailleTranche, int tailleTotale) {
   }
   public long getSimilarityScore(){
     return this.similarityScore;
+  }
+  public String getOwner() {
+    return this.owner;
   }
 }
