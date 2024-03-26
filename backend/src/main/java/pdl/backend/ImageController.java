@@ -61,10 +61,13 @@ public class ImageController {
 
   private DBController dbController;
 
+  private UserDBController userDbController;
+
 
   @Autowired
-  public ImageController( DBController dbController) {
+  public ImageController(DBController dbController, UserDBController userDbController) {
     this.dbController = dbController;
+    this.userDbController = userDbController;
      try { 
       
       
@@ -83,8 +86,6 @@ public class ImageController {
           }
         }
       }
-    dbController.retrieve(1);
-      
     }
      catch (Exception e) {
       e.printStackTrace();
