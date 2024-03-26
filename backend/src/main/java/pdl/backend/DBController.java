@@ -53,28 +53,27 @@ public class DBController implements InitializingBean {
   }
 
   private byte[] readData(String fileName, String timestamp, String owner) {
-    File imgFile = new File(folderPath + owner + "@" + fileName);
-    File imgFileWithTimestamp = new File(folderPath + owner + "@" + timestamp + "#" + fileName);
-    byte[] fileContent = null;
-
-    // on vérifie si il existe un fichier avec le timestamp, ce n'est pas forcément
-    // le cas (pour les images qui étaient dans le dossier avant le démarrage du
-    // serveur
-    if (imgFileWithTimestamp.exists()) {
-      try {
-        fileContent = Files.readAllBytes(imgFileWithTimestamp.toPath());
-      } catch (IOException e) {
-        e.printStackTrace();
-      }
-      return fileContent;
-    } else {
-      try {
-        fileContent = Files.readAllBytes(imgFile.toPath());
-      } catch (IOException e) {
-        e.printStackTrace();
-      }
-      return fileContent;
+    String path = folderPath;
+    // On ajoute le nom de l'owner en préfixe de l'image pour trouver le fichier
+    // Sauf si il n'y a pas d'owner, auquel cas il n'y a pas de préfixe dans le nom de l'image
+    // Si il y a un owner, il y a aussi un timestamp (car l'image a été ajoutée par un utilisateur)
+    // Seules les images présentes initialement n'ont ni owner ni timestamp
+    if (owner.equals("")) {
+      path = path + fileName;
     }
+    else {
+      path += owner + "@" + timestamp + "#" + fileName;
+    }
+    File imgFile = new File(path);
+
+    byte[] fileContent = null;
+    try {
+        fileContent = Files.readAllBytes(imgFile.toPath());
+    } catch (IOException e) {
+        e.printStackTrace();
+    }
+    return fileContent;
+    
   }
 
   public Optional<Image> retrieve(final long id) {

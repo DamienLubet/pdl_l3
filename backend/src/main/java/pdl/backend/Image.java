@@ -32,28 +32,25 @@ public class Image {
   public Image(final String name, final byte[] data) {
     try {
       id = count++;
-      // nom de la forme owner@timestamp#name.jpg
+      // Deux possibilités, soit le nom est de la forme owner@timestamp#name.jpg, soit de la forme name.jpg
       String[] parts = name.split("@");
-      System.out.println("Parts[0] = " + parts[0]);
-            System.out.println("Parts[1] = " + parts[1]);
 
-      if (parts.length != 2) {
-        System.out.println("Erreur, l'image devrait avoir un @ dans son nom");
-        throw new Exception();
+
+      if (parts.length == 1) {
+        // On est de la forme name.jpg
+        this.owner = "";
+        this.timestamp = new Date().getTime();
+        this.name = parts[0];
       }
-      String owner = parts[0];
-      this.owner = owner;
-      // Si le nom a un timestamp dedans, alors on utilise ce timestamp, et on prend comme nom d'image le reste du string name
-      // sinon on prend le timestamp actuel et l'entiereté du string name comme nom
-      parts = parts[1].split("#");
-      if (parts.length == 2 ) {
+      else {
+        // On est dans le cas où le nom est de la forme owner@timestamp#name.jpg
+        String owner = parts[0];
+        this.owner = owner;
+        parts = parts[1].split("#");
         this.timestamp = Long.valueOf(parts[0]);
         this.name = parts[1];
       }
-      else {
-        this.timestamp = new Date().getTime();
-        this.name = parts[0];
-      }      
+           
 
       InputStream is = new ByteArrayInputStream(data);
       BufferedImage buffImg = ImageIO.read(is);
