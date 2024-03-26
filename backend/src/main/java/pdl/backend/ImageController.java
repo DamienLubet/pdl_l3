@@ -154,7 +154,10 @@ public class ImageController {
     if (!contentType.equals(MediaType.IMAGE_JPEG.toString()) && !contentType.equals(MediaType.IMAGE_PNG.toString())) {
       return new ResponseEntity<>("Only JPEG/PNG file format supported", HttpStatus.UNSUPPORTED_MEDIA_TYPE);
     }
-    
+    String fileOriginalName =file.getOriginalFilename();
+    if (fileOriginalName.contains("@") || fileOriginalName.contains("#")) {
+        return new ResponseEntity<>("Incompatible file name, names shouldnt contain '@' or '#'", HttpStatus.UNSUPPORTED_MEDIA_TYPE);
+    }
     try {
        InputStream is = new ByteArrayInputStream(file.getBytes());
       BufferedImage buffImg = ImageIO.read(is);
@@ -162,7 +165,7 @@ public class ImageController {
       if (imageRgb.getNumBands() != 3) {
       return new ResponseEntity<>("Only images with 3 bands are supported", HttpStatus.UNSUPPORTED_MEDIA_TYPE);
       }
-      dbController.create(new Image(file.getOriginalFilename(), file.getBytes()));
+      dbController.create(new Image(fileOriginalName, file.getBytes()));
     } catch (IOException e) {
       return new ResponseEntity<>("Failure to read file", HttpStatus.NO_CONTENT);
     }
