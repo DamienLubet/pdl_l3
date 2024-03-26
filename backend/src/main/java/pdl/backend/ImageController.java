@@ -155,7 +155,10 @@ public class ImageController {
     if (!contentType.equals(MediaType.IMAGE_JPEG.toString()) && !contentType.equals(MediaType.IMAGE_PNG.toString())) {
       return new ResponseEntity<>("Only JPEG/PNG file format supported", HttpStatus.UNSUPPORTED_MEDIA_TYPE);
     }
-    
+    String fileOriginalName =file.getOriginalFilename();
+    if (fileOriginalName.contains("@") || fileOriginalName.contains("#")) {
+        return new ResponseEntity<>("Incompatible file name, names shouldnt contain '@' or '#'", HttpStatus.UNSUPPORTED_MEDIA_TYPE);
+    }
     try {
        InputStream is = new ByteArrayInputStream(file.getBytes());
       BufferedImage buffImg = ImageIO.read(is);
