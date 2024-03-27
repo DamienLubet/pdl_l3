@@ -10,6 +10,10 @@ import java.io.InputStream;
 import javax.imageio.ImageIO;
 import java.util.Date;
 
+import java.awt.*;
+import java.io.ByteArrayOutputStream;
+import boofcv.alg.misc.ImageMiscOps;
+
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 
@@ -129,7 +133,47 @@ private int getTranche(int i, int tailleTranche, int tailleTotale) {
 }
 
 
-    
+    public final byte[] addWatermark(String watermarkText) throws Exception {
+  // Convertir les données de l'image en BufferedImage
+  InputStream is = new ByteArrayInputStream(this.data);
+  BufferedImage originalImage = ImageIO.read(is);
+
+  // Créer une image transparente pour le watermark
+  BufferedImage watermarkImage = new BufferedImage(originalImage.getWidth(), originalImage.getHeight(),
+      BufferedImage.TYPE_INT_ARGB);
+  Graphics2D g2d = watermarkImage.createGraphics();
+  g2d.setComposite(AlphaComposite.getInstance(AlphaComposite.CLEAR, 0.0f));
+  g2d.fillRect(0, 0, watermarkImage.getWidth(), watermarkImage.getHeight());
+  g2d.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 1.0f));
+  g2d.setColor(Color.WHITE);
+  g2d.setFont(new Font("Arial", Font.BOLD, 30)); // Vous pouvez ajuster la police et la taille du texte
+  g2d.drawString(watermarkText, 10, watermarkImage.getHeight() - 10); // Position du texte
+  g2d.dispose();
+
+  // Superposer le watermark sur l'image d'origine
+  Graphics2D g2dOverlay = originalImage.createGraphics();
+  g2dOverlay.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.5f)); // Ajustez l'opacité du watermark
+                                                                                      // ici
+  g2dOverlay.drawImage(watermarkImage, 0, 0, null);
+  g2dOverlay.dispose();
+
+  // Convertir l'image modifiée en données byte
+  ByteArrayOutputStream baos = new ByteArrayOutputStream();
+  ImageIO.write(originalImage, "png", baos);
+  byte[] newData = baos.toByteArray();
+
+  return newData;
+}
+
+// public Image addFiligrane(String name) {
+
+// GrayU8 grayImage = ConvertBufferedImage.convertFromSingle(image, null,
+// GrayU8.class);
+// InputStream is = new ByteArrayInputStream(this.data);
+// BufferedImage buffImg = ImageIO.read(is);
+
+// return newImage;
+// }
 
 
   public long getId() {
