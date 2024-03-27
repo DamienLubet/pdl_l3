@@ -66,6 +66,19 @@ public class UserController {
         this.userDbController = userDbController;
     }
 
+    @RequestMapping(value="/checktoken", method=RequestMethod.GET)
+    public ResponseEntity<?> checktoken(@RequestParam("token") String token, RedirectAttributes redirectAttributes) {
+        try{
+        String name = userDbController.checkToken(token);
+        if (name.equals("")) {
+          return new ResponseEntity<>("This token is not correct", HttpStatus.UNAUTHORIZED);
+        }
+        return new ResponseEntity<>(name, HttpStatus.OK);
+
+        } catch(Exception e){
+            return new ResponseEntity<>("This token is not correct", HttpStatus.UNAUTHORIZED);
+        }
+    }
 
     @RequestMapping( value="/login", method=RequestMethod.POST)
     public ResponseEntity<?> login(@RequestParam("username") String username, @RequestParam("password") String password, RedirectAttributes redirectAttributes) {
