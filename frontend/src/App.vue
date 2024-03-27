@@ -44,6 +44,11 @@ function checkLocalStorageToken() {
 checkLocalStorageToken();
 
 
+function logOut() {
+  localStorage.removeItem('sessionToken');
+  updateLoggedIn(false);
+}
+
 
 </script>
 
@@ -61,7 +66,7 @@ checkLocalStorageToken();
           <router-link to="/carousel">Carousel</router-link>
         </li>
         <li v-if="loggedIn">
-          <button :title='"Click to logout"' @click="loggedIn = false">{{ userLoggedIn }}</button>
+          <button :title='"Click to logout"' @click="logOut">{{ userLoggedIn }}</button>
         </li>
       </ul>
     </nav>

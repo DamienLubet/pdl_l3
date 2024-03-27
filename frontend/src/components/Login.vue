@@ -2,6 +2,8 @@
 import { api } from '@/http-api';
 import { inject, ref } from 'vue';
 
+// Un fix pour les erreurs de types d'en dessous
+// const { userLogged, updateUserLogged } = inject<{ userLogged: String; updateUserLogged: (user: String) => void }>('user-logged')!;
 
 const { userLogged, updateUserLogged } = inject('user-logged')
 const { loggedIn, updateLoggedIn } = inject('logged-in')
