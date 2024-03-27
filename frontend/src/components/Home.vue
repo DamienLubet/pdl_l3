@@ -30,6 +30,7 @@ function showImage(id: number) {
 
 <template>
   <div class="container">
+    <h3>Choose an image</h3>
     <div>
       <select v-model="selectedId">
         <option v-for="image in imageList" :value="image.id" :key="image.id">{{ image.name }}</option>
