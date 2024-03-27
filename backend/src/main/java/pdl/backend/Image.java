@@ -185,8 +185,17 @@ private int getTranche(int i, int tailleTranche, int tailleTotale) {
   g2d.fillRect(0, 0, watermarkImage.getWidth(), watermarkImage.getHeight());
   g2d.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 1.0f));
   g2d.setColor(Color.WHITE);
-  g2d.setFont(new Font("Arial", Font.BOLD, 30)); // Vous pouvez ajuster la police et la taille du texte
-  g2d.drawString(watermarkText, 10, watermarkImage.getHeight() - 10); // Position du texte
+  // Calculer la taille du texte en fonction des dimensions de l'image
+  int fontSize = Math.min(originalImage.getWidth(), originalImage.getHeight()) / 10; // Ajustez le facteur pour la
+                                                                                     // taille du texte
+  g2d.setFont(new Font("Arial", Font.BOLD, fontSize));
+
+  // Calculer la position du texte en fonction des dimensions de l'image
+  FontMetrics fm = g2d.getFontMetrics();
+  int x = (originalImage.getWidth() - fm.stringWidth(watermarkText)) / 2; // Centrer le texte horizontalement
+  int y = originalImage.getHeight() - fm.getHeight() / 2; // Placer le texte en bas de l'image
+
+  g2d.drawString(watermarkText, x, y);
   g2d.dispose();
 
   // Superposer le watermark sur l'image d'origine

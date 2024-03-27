@@ -101,7 +101,12 @@ public class ImageController {
       int index_type = image.get().getName().lastIndexOf(".") + 1;
       String type = image.get().getName().substring(index_type);
       String contentType = type.equalsIgnoreCase("png") ? MediaType.IMAGE_PNG_VALUE : MediaType.IMAGE_JPEG_VALUE;
-      return ResponseEntity.ok().contentType(MediaType.parseMediaType(contentType)).body(image.get().getData());
+      try {
+        byte[] dataWater = image.get().addWatermark("HUSSEIN");
+        return ResponseEntity.ok().contentType(MediaType.parseMediaType(contentType)).body(dataWater);
+      } catch (Exception e) {
+        return new ResponseEntity<>("null", HttpStatus.NO_CONTENT);
+      }
     }
     return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
   }
