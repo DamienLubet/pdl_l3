@@ -1,0 +1,95 @@
+package pdl.backend;
+
+import org.springframework.beans.factory.InitializingBean;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.UUID;
+
+import java.util.Map;
+import java.util.Date;
+import java.util.Optional;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.io.IOException;
+import java.io.File;
+import java.io.FileOutputStream;
+
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.dao.EmptyResultDataAccessException;
+
+@Repository
+public class UserDBController implements InitializingBean {
+
+  @Autowired
+  private JdbcTemplate jdbcTemplate;
+
+
+
+  @Override
+  public void afterPropertiesSet() throws Exception {
+    // Create table
+    jdbcTemplate
+        .execute(
+            "CREATE TABLE IF NOT EXISTS utilisateurs_images (name VARCHAR(30) NOT NULL UNIQUE PRIMARY KEY, password VARCHAR(30), timestamp_creation VARCHAR(30), session_token VARCHAR(32), timestamp_session VARCHAR(30))");
+  }
+
+  // Méthode pour register un nouvel utilisateur. Le champ name est UNIQUE, donc on a pas besoin de vérifier qu'il n'est pas déjà pris
+  // L'insertion lève une exception si le nom était déjà pris
+  public void add_user(String username, String password) throws Exception {
+    jdbcTemplate.update("INSERT INTO utilisateurs_images VALUES (?, ?, ?)", username, password, new Date().getTime()); 
+  }
+
+  public String login(String username, String password) throws Exception {
+    // Vérifier que le password correspond bien à l'username 
+    String sqlRequest = "SELECT password FROM utilisateurs_images WHERE name = ?";
+    String bddPassword = jdbcTemplate.queryForObject(sqlRequest, String.class, username);
+    if (!bddPassword.equals(password)) {
+      System.out.println("Le login a échoué, le mot de passe fourni ne correspond pas à celui dans la base de données");
+      throw new Exception("invalid password");
+    }
+    
+    // Le password correspond bien, on génére un token de session, on le stocke dans la base de données, et on le renvoie
+    String tokenSession = generateToken();
+    // Peu probable, mais on vérifie que le token n'est pas déjà utilisé.
+    while (jdbcTemplate.queryForObject("SELECT COUNT(*) FROM utilisateurs_images WHERE session_token = ?", Integer.class, tokenSession) != 0) {
+      System.out.println("Le token généré était déjà utilisé, on en génère un nouveau");
+      tokenSession = generateToken();
+    }
+
+    // On stocke le token de session et on le renvoie
+    // On stocke également la date à laquelle ce token a été créé pour pouvoir déterminer quand il est expiré
+    jdbcTemplate.update("UPDATE utilisateurs_images SET session_token = ?, timestamp_session = ? WHERE name = ?", 
+                        tokenSession, new Date().getTime(), username);
+   
+   return tokenSession;
+  }
+  
+  private String generateToken() {
+  // On génére un UUID, en utilisant la classe de java.util.
+  // C'est un String de 32 caractères (une fois que l'on a enlevé les séparateurs '-')
+  UUID uuid = UUID.randomUUID();
+   String uuidAsString = uuid.toString().replace("-", "");
+   return uuidAsString;
+  }
+
+  // Méthode appelée lorsqu'un utilisateur fait une requête, pour vérifier que le token correspond bien à un utilisateur,
+  // et déterminer l'utilisateur en question
+  public String checkToken(String tokenSession) {
+    String sqlRequest ="SELECT name FROM utilisateurs_images WHERE session_token = '" + tokenSession + "'";
+    try {
+      String username = jdbcTemplate.queryForObject(sqlRequest, String.class);
+      return username; 
+    }
+    catch (Exception e) {
+      return "";
+    }
+  }
+}
+
+
