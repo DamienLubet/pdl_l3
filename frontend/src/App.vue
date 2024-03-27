@@ -27,13 +27,18 @@ provide('session-token', { sessionToken, updateSessionToken });
 // On regarde dans le local storage si on a un token de session en cours, et si il est valide
 function checkLocalStorageToken() {
   let currentToken = localStorage.getItem('sessionToken');
-  // api.checkToken(currentToken).then((e) => {
+  if (currentToken == null) { return; }
+  api.checkToken(currentToken).then((e) => {
+    console.log(e);
 
-  // })
-  //   .catch((e) => {
-  //     // Si le login a échoué: afficher message d'erreur
-  //     console.log(e);
-  //   })
+    updateLoggedIn(true);
+    updateUserLogged(e);
+    updateSessionToken(String(currentToken));
+  })
+    .catch((e) => {
+      // Si le login a échoué: afficher message d'erreur
+      console.log(e);
+    })
 }
 
 checkLocalStorageToken();
