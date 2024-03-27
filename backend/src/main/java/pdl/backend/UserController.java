@@ -1,0 +1,91 @@
+package pdl.backend;
+
+import java.util.List;
+import java.util.Optional;
+
+import javax.print.attribute.standard.Media;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.fasterxml.jackson.databind.util.JSONPObject;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import boofcv.io.image.ConvertBufferedImage;
+import boofcv.io.image.UtilImageIO;
+import boofcv.struct.image.GrayU8;
+import boofcv.struct.image.GrayF32;
+import boofcv.struct.image.Planar;
+import java.io.InputStream;
+import javax.imageio.ImageIO;
+import java.util.Date;
+
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+
+import java.nio.file.DirectoryIteratorException;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.io.*;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.stereotype.Repository;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+
+
+
+@RestController
+public class UserController {
+    private UserDBController userDbController;
+
+    @Autowired
+    public UserController(UserDBController userDbController) {
+        this.userDbController = userDbController;
+    }
+
+
+    @RequestMapping( value="/login", method=RequestMethod.POST)
+    public ResponseEntity<?> login(@RequestParam("username") String username, @RequestParam("password") String password, RedirectAttributes redirectAttributes) {
+        String token = null;
+        try{
+        token = userDbController.login(username, password);
+        } catch(Exception e){
+            return new ResponseEntity<>("Login failed, the password is incorrect", HttpStatus.UNAUTHORIZED);
+        }
+        return new ResponseEntity<>(token, HttpStatus.OK);
+    }
+
+    @RequestMapping(value = "/register", method = RequestMethod.POST)
+    public ResponseEntity<?> register(@RequestParam("username") String username, @RequestParam("password") String password,RedirectAttributes redirectAttributes) {
+       try{
+        userDbController.add_user(username, password);
+        System.out.println("User registered");
+        return new ResponseEntity<>("User registered successfully", HttpStatus.OK);
+       }catch(Exception e){
+        return new ResponseEntity<>("Username already taken", HttpStatus.BAD_REQUEST);
+       }
+    }
+}
