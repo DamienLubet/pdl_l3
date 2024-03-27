@@ -1,26 +1,39 @@
 <script setup lang="ts">
+import { api } from '@/http-api';
 import { inject, ref } from 'vue';
 
 
-const userLogged = inject('user-logged')
-const loggedIn = inject('logged-in');
+const { userLogged, updateUserLogged } = inject('user-logged')
+const { loggedIn, updateLoggedIn } = inject('logged-in')
+const { sessionToken, updateSessionToken } = inject('session-token')
 
 
 const username = ref<String>('');
 const password = ref<String>('');
 const showPassword = ref<boolean>(false);
 function handleLogin() {
+    let userInput = username.value;
     // Envoyer la requête http
-
+    api.login(username.value, password.value).then((e) => {
+        // Si le login a réussi
+        // stocker le sessionToken dans les cookies   
+        // - set userLogged au bon username 
+        // - set sessionToken au token que l'on a reçu
+        // - set loggedIn à true
+        console.log(e);
+        localStorage.setItem('sessionToken', e.toString());
+        updateSessionToken(e);
+        updateUserLogged(userInput);
+        updateLoggedIn(true);
+    })
+        .catch((e) => {
+            // Si le login a échoué: afficher message d'erreur
+            console.log(e);
+        })
     // Gérer le retour de la requête
-    // Si le login a échoué: afficher message d'erreur
 
-
-    // Si le login a réussi
-    // - set userLogged au bon username (renvoyé dans la requête)
-    // stocker le sessionToken dans les cookies
-    // - set loggedIn à true
 }
+
 
 </script>
 

@@ -2,13 +2,42 @@
 import { ref } from 'vue';
 import { provide } from 'vue'
 import LoginComponent from './components/Login.vue'
-const loggedIn = ref<boolean>(false);
-const userLoggedIn = ref<String>('');
+import { api } from './http-api';
 
+const loggedIn = ref<boolean>(false);
+function updateLoggedIn(newValue: boolean) {
+  loggedIn.value = newValue;
+}
+
+const userLoggedIn = ref<String>('');
+function updateUserLogged(newValue: String) {
+  userLoggedIn.value = newValue;
+}
+const sessionToken = ref<String>('');
+function updateSessionToken(newValue: String) {
+  sessionToken.value = newValue;
+}
 // On utilise la méthode provide, pour fournir ces valeurs à toutes les vues descendantes de App.vue (c'est à dire 
 // toutes les vues de l'application). Cela évite de devoir passer les props tout le temps
-provide('user-logged', userLoggedIn);
-provide('logged-in', loggedIn);
+provide('user-logged', { userLoggedIn, updateUserLogged });
+provide('logged-in', { loggedIn, updateLoggedIn });
+provide('session-token', { sessionToken, updateSessionToken });
+
+
+// On regarde dans le local storage si on a un token de session en cours, et si il est valide
+function checkLocalStorageToken() {
+  let currentToken = localStorage.getItem('sessionToken');
+  // api.checkToken(currentToken).then((e) => {
+
+  // })
+  //   .catch((e) => {
+  //     // Si le login a échoué: afficher message d'erreur
+  //     console.log(e);
+  //   })
+}
+
+checkLocalStorageToken();
+
 
 
 </script>

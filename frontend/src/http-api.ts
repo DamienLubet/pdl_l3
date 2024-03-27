@@ -23,5 +23,7 @@ export const api = {
   getSimilar: (id: number, n: number, descr: string): Promise<ImageType[]> =>
     requests.get(`images/${id}/similar?n=${n}&descr=${descr}`, {}),
   getMetadata: (id: number): Promise<ImageType[]> => requests.get(`images/${id}/metadata`, {}),
-  
+  login: (username: String, password: String): Promise<String> => requests.post('login', { username: username, password: password }),
+  checkToken: (token: String): Promise<String> => requests.get('checktoken', {})
+
 };

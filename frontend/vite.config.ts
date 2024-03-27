@@ -14,6 +14,12 @@ export default defineConfig({
     proxy: {
       '^/images': {
         target: 'http://localhost:8181' // Spring boot backend address
+      },
+      '/login': {
+        target: 'http://localhost:8181' // Spring boot backend address
+      },
+      '/register': {
+        target: 'http://localhost:8181' // Spring boot backend address
       }
     }
   },
