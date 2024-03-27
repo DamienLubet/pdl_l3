@@ -1,40 +1,59 @@
 <script setup lang="ts">
+import { ref } from 'vue';
+import { provide } from 'vue'
+import LoginComponent from './components/Login.vue'
+const loggedIn = ref<boolean>(false);
+const userLoggedIn = ref<String>('');
+
+// On utilise la méthode provide, pour fournir ces valeurs à toutes les vues descendantes de App.vue (c'est à dire 
+// toutes les vues de l'application). Cela évite de devoir passer les props tout le temps
+provide('user-logged', userLoggedIn);
+provide('logged-in', loggedIn);
+
+
 </script>
 
 <template>
   <div class="app">
-    <nav >
+    <nav>
       <ul>
         <li>
           <router-link to="/">Home</router-link>
         </li>
         <li>
-        <router-link to="/upload">Upload</router-link>
+          <router-link to="/upload">Upload</router-link>
         </li>
         <li>
           <router-link to="/carousel">Carousel</router-link>
+        </li>
+        <li v-if="loggedIn">
+          <button :title='"Click to logout"' @click="loggedIn = false">{{ userLoggedIn }}</button>
         </li>
       </ul>
     </nav>
 
     <div id="contentContainer">
-      <router-view />
+      <div v-if="!loggedIn">
+        <!-- La vue LoginComponent se charge de modifier les ref userLoggedIn et loggedIn -->
+        <LoginComponent />
+      </div>
+      <router-view v-else />
     </div>
   </div>
 </template>
 
 <style>
 body {
-background: rgb(238,174,202);
-background: radial-gradient(circle, rgba(238,174,202,1) 0%, rgba(148,187,233,1) 100%);
-margin: 0;
-padding: 0;
+  background: rgb(238, 174, 202);
+  background: radial-gradient(circle, rgba(238, 174, 202, 1) 0%, rgba(148, 187, 233, 1) 100%);
+  margin: 0;
+  padding: 0;
 }
 
 .app {
   text-align: center;
   font-family: Arial, Helvetica, sans-serif;
-  color: #2c3e50;  
+  color: #2c3e50;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -58,37 +77,39 @@ padding: 0;
   width: 30vw;
   height: 5vh;
   overflow: hidden;
-background: rgba( 255, 255, 255, 0.25 );
-    box-shadow: 0 8px 32px 0 rgba( 31, 38, 135, 0.37 );
+  background: rgba(255, 255, 255, 0.25);
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
 
-    backdrop-filter: blur( 4px );
-    -webkit-backdrop-filter: blur( 4px );
-    border-radius: 10px;
-    border: 1px solid rgba( 255, 255, 255, 0.18 );
-    display: flex;
-    align-items: center;
-  justify-content: space-around; /* Centrer les éléments de la liste horizontalement */
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  /* Centrer les éléments de la liste horizontalement */
 }
 
 
 li a {
-display: block;
-color: black;
-font-weight: bold;
-font-size: 120%;
-text-align: center;
-padding: 14px 16px;
-text-decoration: none;
-transition-duration: 0.3s;
+  display: block;
+  color: black;
+  font-weight: bold;
+  font-size: 120%;
+  text-align: center;
+  padding: 14px 16px;
+  text-decoration: none;
+  transition-duration: 0.3s;
 }
+
 li a:hover {
   transform: scale(90%);
 }
 
 .error {
-color: red;
-font-weight: bold;
-list-style-type: none;
-margin-top: 1em;
+  color: red;
+  font-weight: bold;
+  list-style-type: none;
+  margin-top: 1em;
 }
 </style>
