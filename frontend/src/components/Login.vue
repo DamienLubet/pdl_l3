@@ -65,12 +65,7 @@ function handleLogin() {
 
         <button class="submitButton" @click="handleLogin">Login</button>
     </div>
-    <p>Please login</p>
-    {{ userLogged }}
-    <button @click="userLogged = 'hussein'">Set userloggedin to hussein</button>
-    <button @click="userLogged = 'thomas'">Set userloggedin to thomas</button>
 
-    <button @click="loggedIn = true">LOGIN BUTTON</button>
 </template>
 
 <style scoped>
