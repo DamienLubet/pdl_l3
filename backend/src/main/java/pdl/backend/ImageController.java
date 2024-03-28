@@ -16,6 +16,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -140,9 +141,15 @@ public class ImageController {
   }
 
   @RequestMapping(value = "/images/{id}", method = RequestMethod.DELETE)
-  public ResponseEntity<?> deleteImage(@PathVariable("id") long id) {
-
+  public ResponseEntity<?> deleteImage(@PathVariable("id") long id, @RequestParam("token") String token) {
     Optional<Image> image = dbController.retrieve(id);
+    if(token == null){
+      return new ResponseEntity<>("You are not log", HttpStatus.UNAUTHORIZED);
+    }
+
+    if(!userDbController.checkToken(token).equals(image.get().getOwner())){
+      return new ResponseEntity<>("You can only delete your own image", HttpStatus.UNAUTHORIZED);
+    }
 
     if (image.isPresent()) {
       dbController.delete(image.get());

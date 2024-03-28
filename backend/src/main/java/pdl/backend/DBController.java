@@ -173,8 +173,13 @@ public class DBController implements InitializingBean {
       // le cas (pour les images qui étaient dans le dossier avant le démarrage du
       // serveur
       File imgFile = new File(folderPath + img.getName());
+      File imgFileWithTimestampAndOwner = new File(folderPath + img.getOwner() + "@" + img.getTimestamp() + "#" + img.getName());
+
       File imgFileWithTimestamp = new File(folderPath + img.getTimestamp() + "#" + img.getName());
-      if (imgFileWithTimestamp.exists()) {
+      if(imgFileWithTimestampAndOwner.exists()){
+        imgFileWithTimestampAndOwner.delete();
+      }
+      else if (imgFileWithTimestamp.exists()) {
         imgFileWithTimestamp.delete();
       } else {
         imgFile.delete();
