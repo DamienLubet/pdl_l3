@@ -94,8 +94,7 @@ public class ImageController {
   }
 
   @RequestMapping(value = "/images/{id}", method = RequestMethod.GET, produces = {MediaType.IMAGE_JPEG_VALUE, MediaType.IMAGE_PNG_VALUE})
-  public ResponseEntity<?> getImage(@PathVariable("id") long id) {
-
+  public ResponseEntity<?> getImage(@PathVariable("id") long id, @RequestParam("token") String token) {
     Optional<Image> image = dbController.retrieve(id);
 
     if (image.isPresent()) {
@@ -103,8 +102,13 @@ public class ImageController {
       String type = image.get().getName().substring(index_type);
       String contentType = type.equalsIgnoreCase("png") ? MediaType.IMAGE_PNG_VALUE : MediaType.IMAGE_JPEG_VALUE;
       try {
-        byte[] dataWater = image.get().addWatermark("HUSSEIN");
-        return ResponseEntity.ok().contentType(MediaType.parseMediaType(contentType)).body(dataWater);
+        String username = userDbController.checkToken(token);
+        if(!username.equals(image.get().getOwner())){
+          //on ajoute un watermark si l'utilisateur ne regarde pas ses propres images
+          byte[] dataWater = image.get().addWatermark(image.get().getOwner());  
+          return ResponseEntity.ok().contentType(MediaType.parseMediaType(contentType)).body(dataWater);
+        }
+        return ResponseEntity.ok().contentType(MediaType.parseMediaType(contentType)).body(image.get().getData());
       } catch (Exception e) {
         return new ResponseEntity<>("null", HttpStatus.NO_CONTENT);
       }

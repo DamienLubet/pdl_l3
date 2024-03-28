@@ -17,7 +17,7 @@ const sessionTokenValue: string = sessionToken.sessionToken._value;
 
 const props = defineProps<{ id: number }>()
 console.log("getting id: " + props.id);
-api.getImage(props.id)
+api.getImage(props.id, sessionTokenValue)
 .then((data: Blob) => {
     const reader = new window.FileReader();
     reader.readAsDataURL(data);
