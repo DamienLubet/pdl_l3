@@ -191,23 +191,14 @@ public class DBController implements InitializingBean {
     try {
       jdbcTemplate.execute("DELETE FROM images WHERE id = " + img.getId());
       // Supprimer du dossier
-      // L'objet img a un timestamp valide a l'intérieur normalement, car il a été construit en appelant DBController.retrieve
-       
-      // on vérifie si il existe un fichier avec le timestamp, ce n'est pas forcément
-      // le cas (pour les images qui étaient dans le dossier avant le démarrage du
-      // serveur
-      File imgFile = new File(folderPath + img.getName());
-      File imgFileWithTimestampAndOwner = new File(folderPath + img.getOwner() + "@" + img.getTimestamp() + "#" + img.getName());
-
-      File imgFileWithTimestamp = new File(folderPath + img.getTimestamp() + "#" + img.getName());
-      if(imgFileWithTimestampAndOwner.exists()){
-        imgFileWithTimestampAndOwner.delete();
+      File imgFile;
+      if (img.getOwner().equals("")) {
+        imgFile = new File(folderPath + img.getName());
       }
-      else if (imgFileWithTimestamp.exists()) {
-        imgFileWithTimestamp.delete();
-      } else {
-        imgFile.delete();
+      else {
+        imgFile = new File(folderPath + img.getOwner() + "@" + img.getTimestamp() + "#" + img.getName());
       }
+      imgFile.delete();
     } catch (Exception e) {
       e.printStackTrace();
     }
