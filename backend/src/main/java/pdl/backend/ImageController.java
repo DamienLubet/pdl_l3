@@ -270,4 +270,39 @@ public class ImageController {
     }
     return new ResponseEntity<ArrayNode>(nodes, HttpStatus.OK);
   }
+
+  @RequestMapping(value = "/images/{user}", method = RequestMethod.GET, produces = "application/json")
+  @ResponseBody
+  public ArrayNode getUserImageList(@PathVariable("user") String username){
+    System.out.println(username);
+    List<Image> images = dbController.retrieveUserImages(username);
+    ArrayNode nodes = mapper.createArrayNode();
+    for (Image image : images) {
+      ObjectNode objectNode = mapper.createObjectNode();
+
+      //id
+      objectNode.put("id", image.getId());
+
+      //name
+      objectNode.put("name", image.getName());
+
+      //type
+      int index_type = image.getName().lastIndexOf(".") + 1;
+      String type = image.getName().substring(index_type);
+      MediaType mediaType = MediaType.IMAGE_JPEG;
+      if(type.equals("png")){
+        mediaType = MediaType.IMAGE_PNG;
+      }
+      objectNode.put("type", mediaType.toString());
+
+      //size
+      String size = image.getWidth() + "*" + image.getHeight();
+      objectNode.put("size", size);
+
+      //weight
+      objectNode.put("weight", image.getWeight());
+      nodes.add(objectNode);
+    }
+    return nodes;
+  }
 }
