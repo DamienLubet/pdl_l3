@@ -165,8 +165,12 @@ public class ImageController {
   
 
   @RequestMapping(value = "/images", method = RequestMethod.POST)
-  public ResponseEntity<?> addImage(@RequestParam("file") MultipartFile file, RedirectAttributes redirectAttributes) {
-
+  public ResponseEntity<?> addImage(@RequestParam("file") MultipartFile file, @RequestParam("token") String token, RedirectAttributes redirectAttributes) {
+    // check token is valid 
+    String owner = userDbController.checkToken(token);
+    if (owner.equals("")) {
+      return new ResponseEntity<>("Invalid session token provided", HttpStatus.UNAUTHORIZED);
+    }
     String contentType = file.getContentType();
     if (!contentType.equals(MediaType.IMAGE_JPEG.toString()) && !contentType.equals(MediaType.IMAGE_PNG.toString())) {
       return new ResponseEntity<>("Only JPEG/PNG file format supported", HttpStatus.UNSUPPORTED_MEDIA_TYPE);
@@ -182,7 +186,7 @@ public class ImageController {
       if (imageRgb.getNumBands() != 3) {
       return new ResponseEntity<>("Only images with 3 bands are supported", HttpStatus.UNSUPPORTED_MEDIA_TYPE);
       }
-      dbController.create(new Image(file.getOriginalFilename(), file.getBytes(), "ownertmp"));
+      dbController.create(new Image(file.getOriginalFilename(), file.getBytes(), owner));
     } catch (IOException e) {
       return new ResponseEntity<>("Failure to read file", HttpStatus.NO_CONTENT);
     }
@@ -271,7 +275,7 @@ public class ImageController {
     return new ResponseEntity<ArrayNode>(nodes, HttpStatus.OK);
   }
 
-  @RequestMapping(value = "/images/{user}", method = RequestMethod.GET, produces = "application/json")
+  @RequestMapping(value = "/images/user/{user}", method = RequestMethod.GET, produces = "application/json")
   @ResponseBody
   public ArrayNode getUserImageList(@PathVariable("user") String username){
     System.out.println(username);

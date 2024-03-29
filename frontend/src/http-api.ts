@@ -18,8 +18,8 @@ const requests = {
 export const api = {
   getImageList: (): Promise<ImageType[]> => requests.get('images', {}),
   getImage: (id: number, token: string): Promise<Blob> => requests.get(`images/${id}?token=${token}`, { responseType: "blob" }),
-  createImage: (form: FormData): Promise<string> => requests.post('images', form),
-  deleteImage: (id: number, token: string): Promise<void> => requests.delete(`images/${id}?token=${token}`).then(() => {}),
+  createImage: (form: FormData): Promise<string> => requests.post('images', form),// Le token de session est dans le formulaire
+  deleteImage: (id: number, token: string): Promise<void> => requests.delete(`images/${id}?token=${token}`).then(() => { }),
   getSimilar: (id: number, n: number, descr: string): Promise<ImageType[]> =>
     requests.get(`images/${id}/similar?n=${n}&descr=${descr}`, {}),
   getMetadata: (id: number): Promise<ImageType[]> => requests.get(`images/${id}/metadata`, {}),
