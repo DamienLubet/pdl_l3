@@ -16,6 +16,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -93,8 +94,7 @@ public class ImageController {
   }
 
   @RequestMapping(value = "/images/{id}", method = RequestMethod.GET, produces = {MediaType.IMAGE_JPEG_VALUE, MediaType.IMAGE_PNG_VALUE})
-  public ResponseEntity<?> getImage(@PathVariable("id") long id) {
-
+  public ResponseEntity<?> getImage(@PathVariable("id") long id, @RequestParam("token") String token) {
     Optional<Image> image = dbController.retrieve(id);
 
     if (image.isPresent()) {
@@ -102,8 +102,13 @@ public class ImageController {
       String type = image.get().getName().substring(index_type);
       String contentType = type.equalsIgnoreCase("png") ? MediaType.IMAGE_PNG_VALUE : MediaType.IMAGE_JPEG_VALUE;
       try {
-        byte[] dataWater = image.get().addWatermark("HUSSEIN");
-        return ResponseEntity.ok().contentType(MediaType.parseMediaType(contentType)).body(dataWater);
+        String username = userDbController.checkToken(token);
+        if(!username.equals(image.get().getOwner())){
+          //on ajoute un watermark si l'utilisateur ne regarde pas ses propres images
+          byte[] dataWater = image.get().addWatermark(image.get().getOwner());  
+          return ResponseEntity.ok().contentType(MediaType.parseMediaType(contentType)).body(dataWater);
+        }
+        return ResponseEntity.ok().contentType(MediaType.parseMediaType(contentType)).body(image.get().getData());
       } catch (Exception e) {
         return new ResponseEntity<>("null", HttpStatus.NO_CONTENT);
       }
@@ -140,9 +145,15 @@ public class ImageController {
   }
 
   @RequestMapping(value = "/images/{id}", method = RequestMethod.DELETE)
-  public ResponseEntity<?> deleteImage(@PathVariable("id") long id) {
-
+  public ResponseEntity<?> deleteImage(@PathVariable("id") long id, @RequestParam("token") String token) {
     Optional<Image> image = dbController.retrieve(id);
+    if(token == null){
+      return new ResponseEntity<>("You are not log", HttpStatus.UNAUTHORIZED);
+    }
+
+    if(!userDbController.checkToken(token).equals(image.get().getOwner())){
+      return new ResponseEntity<>("You can only delete your own image", HttpStatus.UNAUTHORIZED);
+    }
 
     if (image.isPresent()) {
       dbController.delete(image.get());
@@ -154,8 +165,12 @@ public class ImageController {
   
 
   @RequestMapping(value = "/images", method = RequestMethod.POST)
-  public ResponseEntity<?> addImage(@RequestParam("file") MultipartFile file, RedirectAttributes redirectAttributes) {
-
+  public ResponseEntity<?> addImage(@RequestParam("file") MultipartFile file, @RequestParam("token") String token, RedirectAttributes redirectAttributes) {
+    // check token is valid 
+    String owner = userDbController.checkToken(token);
+    if (owner.equals("")) {
+      return new ResponseEntity<>("Invalid session token provided", HttpStatus.UNAUTHORIZED);
+    }
     String contentType = file.getContentType();
     if (!contentType.equals(MediaType.IMAGE_JPEG.toString()) && !contentType.equals(MediaType.IMAGE_PNG.toString())) {
       return new ResponseEntity<>("Only JPEG/PNG file format supported", HttpStatus.UNSUPPORTED_MEDIA_TYPE);
@@ -171,7 +186,7 @@ public class ImageController {
       if (imageRgb.getNumBands() != 3) {
       return new ResponseEntity<>("Only images with 3 bands are supported", HttpStatus.UNSUPPORTED_MEDIA_TYPE);
       }
-      dbController.create(new Image(file.getOriginalFilename(), file.getBytes(), "ownertmp"));
+      dbController.create(new Image(file.getOriginalFilename(), file.getBytes(), owner));
     } catch (IOException e) {
       return new ResponseEntity<>("Failure to read file", HttpStatus.NO_CONTENT);
     }
@@ -258,5 +273,40 @@ public class ImageController {
       nodes.add(objectNode);
     }
     return new ResponseEntity<ArrayNode>(nodes, HttpStatus.OK);
+  }
+
+  @RequestMapping(value = "/images/user/{user}", method = RequestMethod.GET, produces = "application/json")
+  @ResponseBody
+  public ArrayNode getUserImageList(@PathVariable("user") String username){
+    System.out.println(username);
+    List<Image> images = dbController.retrieveUserImages(username);
+    ArrayNode nodes = mapper.createArrayNode();
+    for (Image image : images) {
+      ObjectNode objectNode = mapper.createObjectNode();
+
+      //id
+      objectNode.put("id", image.getId());
+
+      //name
+      objectNode.put("name", image.getName());
+
+      //type
+      int index_type = image.getName().lastIndexOf(".") + 1;
+      String type = image.getName().substring(index_type);
+      MediaType mediaType = MediaType.IMAGE_JPEG;
+      if(type.equals("png")){
+        mediaType = MediaType.IMAGE_PNG;
+      }
+      objectNode.put("type", mediaType.toString());
+
+      //size
+      String size = image.getWidth() + "*" + image.getHeight();
+      objectNode.put("size", size);
+
+      //weight
+      objectNode.put("weight", image.getWeight());
+      nodes.add(objectNode);
+    }
+    return nodes;
   }
 }

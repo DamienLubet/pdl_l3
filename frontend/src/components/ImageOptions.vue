@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { defineProps, ref } from 'vue';
+import { defineProps, ref, inject, provide } from 'vue';
 import { api } from '@/http-api';
 import { ImageType } from '@/image';
 import Image from './Image.vue';
@@ -9,10 +9,15 @@ const selectedChart = ref<string>('2D');
 const inputNumber = ref<number>(1);
 const imageSimilaireList = ref<ImageType[]>([]);
 const imageData = ref<ImageType | null>(null);
+const sessionToken: any = inject('session-token')
+const sessionTokenValue: string = sessionToken.sessionToken._value;
+
+
+
 
 const props = defineProps<{ id: number }>()
 console.log("getting id: " + props.id);
-api.getImage(props.id)
+api.getImage(props.id, sessionTokenValue)
 .then((data: Blob) => {
     const reader = new window.FileReader();
     reader.readAsDataURL(data);
@@ -59,7 +64,8 @@ const handleSubmit = () => {
 
 const deleteImg = () => {
   console.log("Supprimer l'image avec l'ID:", props.id);
-    api.deleteImage(props.id)
+  console.log("Token :", sessionTokenValue);
+    api.deleteImage(props.id, sessionTokenValue)
       .then(() => {
         const imgElt = document.getElementById("imgOptions-" + props.id);
         console.log("Element image trouvé:", imgElt);

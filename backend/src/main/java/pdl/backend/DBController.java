@@ -133,6 +133,30 @@ public class DBController implements InitializingBean {
     }
   }
 
+  public List<Image> retrieveUserImages(String username) {
+    try {
+      String sqlRequest = "SELECT id, name, histogram2D, histogram3D, weight, width, height, owner FROM images WHERE owner = '" + username +"'";
+      List<Image> imgList = jdbcTemplate
+          .query(sqlRequest, (rs, rowNum) -> {
+            Long id = Long.valueOf(rs.getInt("id"));
+            String name = rs.getString("name");
+            int weight = rs.getInt("weight");
+            int width = rs.getInt("width");
+            int height = rs.getInt("height");
+            String owner = rs.getString("owner");
+
+
+            return new Image(id, name, weight, width, height, null, Long.valueOf(-1), owner);
+
+          });
+
+      return imgList;
+    } catch (Exception e) {
+      e.printStackTrace();
+      return null;
+    }
+  }
+
   public void create(final Image img) {
     // Ajouter dans la base de données
     try {
@@ -167,18 +191,14 @@ public class DBController implements InitializingBean {
     try {
       jdbcTemplate.execute("DELETE FROM images WHERE id = " + img.getId());
       // Supprimer du dossier
-      // L'objet img a un timestamp valide a l'intérieur normalement, car il a été construit en appelant DBController.retrieve
-       
-      // on vérifie si il existe un fichier avec le timestamp, ce n'est pas forcément
-      // le cas (pour les images qui étaient dans le dossier avant le démarrage du
-      // serveur
-      File imgFile = new File(folderPath + img.getName());
-      File imgFileWithTimestamp = new File(folderPath + img.getTimestamp() + "#" + img.getName());
-      if (imgFileWithTimestamp.exists()) {
-        imgFileWithTimestamp.delete();
-      } else {
-        imgFile.delete();
+      File imgFile;
+      if (img.getOwner().equals("")) {
+        imgFile = new File(folderPath + img.getName());
       }
+      else {
+        imgFile = new File(folderPath + img.getOwner() + "@" + img.getTimestamp() + "#" + img.getName());
+      }
+      imgFile.delete();
     } catch (Exception e) {
       e.printStackTrace();
     }
