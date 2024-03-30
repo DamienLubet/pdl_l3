@@ -1,19 +1,26 @@
 <script setup lang="ts">
 import { api } from '@/http-api';
 import { inject, ref } from 'vue';
+import { useToast } from "vue-toastification";
 
 // Un fix pour les erreurs de types d'en dessous
-// const { userLogged, updateUserLogged } = inject<{ userLogged: String; updateUserLogged: (user: String) => void }>('user-logged')!;
+const { userLogged, updateUserLogged } = inject<{ userLogged: String; updateUserLogged: (user: String) => void }>('user-logged')!;
+const { loggedIn, updateLoggedIn } = inject<{ loggedIn: boolean; updateLoggedIn: (user: boolean) => void }>('logged-in')!
+const { sessionToken, updateSessionToken } = inject<{ sessionToken: String; updateSessionToken: (user: String) => void }>('session-token')!
 
-const { userLogged, updateUserLogged } = inject('user-logged')
-const { loggedIn, updateLoggedIn } = inject('logged-in')
-const { sessionToken, updateSessionToken } = inject('session-token')
-
-
+const selectedMode = ref<String>('login');    // login ou register
 const username = ref<String>('');
 const password = ref<String>('');
 const showPassword = ref<boolean>(false);
+const toast = useToast();
+
 function handleLogin() {
+    if (username.value == '' || password.value == '') {
+        toast.error("Please fill in both fields");
+        return;
+    }
+    console.log(toast);
+    console.log("in handle login");
     let userInput = username.value;
     // Envoyer la requête http
     api.login(username.value, password.value).then((e) => {
@@ -23,17 +30,48 @@ function handleLogin() {
         // - set sessionToken au token que l'on a reçu
         // - set loggedIn à true
         console.log(e);
+
         localStorage.setItem('sessionToken', e.toString());
         updateSessionToken(e);
         updateUserLogged(userInput);
         updateLoggedIn(true);
+        toast.success("Logged in, welcome " + userInput);
     })
         .catch((e) => {
             // Si le login a échoué: afficher message d'erreur
+            toast.error(e.response.data);
             console.log(e);
         })
-    // Gérer le retour de la requête
-
+}
+function handleRegister() {
+    if (username.value == '' || password.value == '') {
+        toast.error("Please fill in both fields");
+        return;
+    }
+    api.register(username.value, password.value).then((e) => {
+        switchSelectedMode();
+        toast.success("Created your account, please log in now")
+    })
+        .catch((e) => {
+            console.log(e);
+        })
+}
+function logAsGuest() {
+    updateUserLogged("Guest");
+    updateSessionToken("");
+    updateLoggedIn(true);
+    toast.success("Logged as a guest")
+}
+function switchSelectedMode() {
+    // On change la value de selectedMode, et on clear les input
+    username.value = '';
+    password.value = '';
+    if (selectedMode.value == 'login') {
+        selectedMode.value = 'register';
+    }
+    else {
+        selectedMode.value = 'login';
+    }
 }
 
 
@@ -41,7 +79,8 @@ function handleLogin() {
 
 <template>
     <div class="container">
-        <h1>Login</h1>
+        <h1 v-if="selectedMode == 'login'">Login</h1>
+        <h1 v-else>Register</h1>
         <p>Username</p>
         <input class="textInput" v-model="username">
         <p>Password</p>
@@ -63,7 +102,22 @@ function handleLogin() {
             </button>
         </div>
 
-        <button class="submitButton" @click="handleLogin">Login</button>
+        <button v-if="selectedMode == 'login'" class="submitButton" @click="handleLogin">Login</button>
+        <button v-else class="submitButton" @click="handleRegister">Register</button>
+        <div v-if="selectedMode == 'login'"
+            style="display: flex; align-items:center; justify-content: center; flex-direction: column; ">
+            <p>You don't have an account ?</p>
+            <p style="margin-top: 0"><span @click="logAsGuest" style="text-decoration: underline; cursor: pointer">Log
+                    as a guest</span> or
+                <span @click="switchSelectedMode" style="text-decoration: underline; cursor: pointer">register</span>
+            </p>
+        </div>
+        <div v-else>
+            <p>Already have an account ?</p>
+            <p style="margin-top: 0">
+                <span @click="switchSelectedMode" style="text-decoration: underline; cursor: pointer">Log in</span>
+            </p>
+        </div>
     </div>
 
 </template>
@@ -74,7 +128,7 @@ function handleLogin() {
     flex-direction: column;
     align-items: center;
     width: 30vw;
-    height: 50vh;
+
     background: rgba(255, 255, 255, 0.25);
     box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
     backdrop-filter: blur(4px);
