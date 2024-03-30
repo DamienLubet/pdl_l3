@@ -23,6 +23,9 @@ export default defineConfig({
       },
       '/checktoken': {
         target: 'http://localhost:8181' // Spring boot backend address
+      },
+      '/userinfos': {
+        target: 'http://localhost:8181' // Spring boot backend address
       }
     }
   },

@@ -1,5 +1,6 @@
 import axios, { AxiosResponse, AxiosError } from 'axios';
 import { ImageType } from '@/image';
+import { UserType } from './user';
 
 const instance = axios.create({
   baseURL: "/",
@@ -17,6 +18,7 @@ const requests = {
 
 export const api = {
   getImageList: (): Promise<ImageType[]> => requests.get('images', {}),
+  getUserImageList: (user: String): Promise<ImageType[]> => requests.get(`images/user/${user}`, {}),
   getImage: (id: number, token: string): Promise<Blob> => requests.get(`images/${id}?token=${token}`, { responseType: "blob" }),
   createImage: (form: FormData): Promise<string> => requests.post('images', form),// Le token de session est dans le formulaire
   deleteImage: (id: number, token: string): Promise<void> => requests.delete(`images/${id}?token=${token}`).then(() => { }),
@@ -25,6 +27,8 @@ export const api = {
   getMetadata: (id: number): Promise<ImageType[]> => requests.get(`images/${id}/metadata`, {}),
   login: (username: String, password: String): Promise<String> => requests.post('login', { username: username, password: password }),
   register: (username: String, password: String): Promise<String> => requests.post('register', { username: username, password: password }),
-  checkToken: (token: String): Promise<String> => requests.get(`checktoken?token=${token}`, {})
+  checkToken: (token: String): Promise<String> => requests.get(`checktoken?token=${token}`, {}),
+  getUserInfos: (user: String): Promise<UserType> =>
+    requests.get(`userinfos?user=${user}`, {}),
 
 };

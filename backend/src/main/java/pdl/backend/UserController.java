@@ -62,6 +62,9 @@ public class UserController {
     private UserDBController userDbController;
 
     @Autowired
+    private ObjectMapper mapper;
+
+    @Autowired
     public UserController(UserDBController userDbController) {
         this.userDbController = userDbController;
     }
@@ -101,4 +104,20 @@ public class UserController {
         return new ResponseEntity<>("Username already taken", HttpStatus.BAD_REQUEST);
        }
     }
+
+    @RequestMapping(value="/userinfos", method=RequestMethod.GET, produces = "application/json")
+    public ResponseEntity<?> userinfos(@RequestParam("user") String user, RedirectAttributes redirectAttributes) {
+        try{
+        User userInfos = userDbController.getUserInfo(user);
+        ObjectNode objectNode = mapper.createObjectNode();
+        objectNode.put("username", userInfos.getUsername());
+        objectNode.put("timestamp_creation", userInfos.getTimestampCreation());
+        return new ResponseEntity<ObjectNode>(objectNode, HttpStatus.OK);
+
+
+        } catch(Exception e){
+            return new ResponseEntity<>("User not found", HttpStatus.NOT_FOUND);
+        }
+    }
+
 }
