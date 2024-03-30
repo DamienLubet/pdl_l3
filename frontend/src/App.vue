@@ -3,11 +3,15 @@ import { ref } from 'vue';
 import { provide } from 'vue'
 import LoginComponent from './components/Login.vue'
 import { api } from './http-api';
+import { useToast } from "vue-toastification";
+
+const toast = useToast();
 
 const loggedIn = ref<boolean>(false);
 function updateLoggedIn(newValue: boolean) {
   loggedIn.value = newValue;
 }
+
 
 const userLoggedIn = ref<String>('');
 function updateUserLogged(newValue: String) {
@@ -47,6 +51,7 @@ checkLocalStorageToken();
 function logOut() {
   localStorage.removeItem('sessionToken');
   updateLoggedIn(false);
+  toast.info("Logged out, bye " + userLoggedIn.value)
 }
 
 
@@ -65,8 +70,16 @@ function logOut() {
         <li>
           <router-link to="/carousel">Carousel</router-link>
         </li>
+        <li>
+          <router-link to="/">Gallery</router-link>
+        </li>
+        <li>
+          <router-link to="/">Users</router-link>
+        </li>
+
         <li v-if="loggedIn">
-          <button :title='"Click to logout"' @click="logOut">{{ userLoggedIn }}</button>
+
+          <button :title='"Click to logout"' @click="logOut"> Your profile</button>
         </li>
       </ul>
     </nav>
@@ -108,12 +121,14 @@ body {
   margin-bottom: 2vh;
 }
 
+
+
 .app ul {
   list-style-type: none;
   margin: 0;
   padding: 0;
   margin-top: 1vh;
-  width: 30vw;
+  width: 60vw;
   height: 5vh;
   overflow: hidden;
   background: rgba(255, 255, 255, 0.25);
