@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { defineProps, inject, ref } from 'vue';
+import { defineProps, ref, inject, provide } from 'vue';
 import { api } from '@/http-api';
 import { ImageType } from '@/image';
 import Image from './Image.vue';
@@ -9,14 +9,19 @@ const selectedChart = ref<string>('2D');
 const inputNumber = ref<number>(1);
 const imageSimilaireList = ref<ImageType[]>([]);
 const imageData = ref<ImageType | null>(null);
+const sessionToken: any = inject('session-token')
+const sessionTokenValue: string = sessionToken.sessionToken._value;
+
+
+
 
 const { userLogged, updateUserLogged } = inject<{ userLogged: String; updateUserLogged: (user: String) => void }>('user-logged')!;
 
 
 const props = defineProps<{ id: number }>()
-
-api.getImage(props.id)
-  .then((data: Blob) => {
+console.log("getting id: " + props.id);
+api.getImage(props.id, sessionTokenValue)
+.then((data: Blob) => {
     const reader = new window.FileReader();
     reader.readAsDataURL(data);
     reader.onload = () => {
@@ -61,18 +66,19 @@ const handleSubmit = () => {
 
 const deleteImg = () => {
   console.log("Supprimer l'image avec l'ID:", props.id);
-  api.deleteImage(props.id)
-    .then(() => {
-      const imgElt = document.getElementById("imgOptions-" + props.id);
-      console.log("Element image trouvé:", imgElt);
-      if (imgElt !== null) {
-        imgElt.remove();
-      }
-      router.push('/');
-    })
-    .catch(e => {
-      console.log(e.message);
-    });
+  console.log("Token :", sessionTokenValue);
+    api.deleteImage(props.id, sessionTokenValue)
+      .then(() => {
+        const imgElt = document.getElementById("imgOptions-" + props.id);
+        console.log("Element image trouvé:", imgElt);
+        if (imgElt !== null) {
+          imgElt.remove();
+        }
+        router.push('/');
+      })
+      .catch(e => {
+        console.log(e.message);
+      });
 };
 
 const saveImage = () => {

@@ -1,10 +1,16 @@
 <script setup lang="ts">
-import { defineProps } from 'vue';
+import { defineProps, inject } from 'vue';
 import { api } from '@/http-api';
 
 const props = defineProps<{ id: number }>()
 console.log("getting id: " + props.id);
-api.getImage(props.id)
+
+const sessionToken: any = inject('session-token')
+const sessionTokenValue: string = sessionToken.sessionToken._value;
+console.log("token :", sessionTokenValue);
+
+
+api.getImage(props.id, sessionTokenValue)
   .then((data: Blob) => {
     const reader = new window.FileReader();
     reader.readAsDataURL(data);

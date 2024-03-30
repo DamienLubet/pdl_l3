@@ -15,6 +15,8 @@ function submitFile() {
       return;
     let formData = new FormData();
     formData.append("file", file);
+    // On met le token de session dans le formulaire, avec le fichier envoyé
+    formData.append("token", sessionTokenValue)
     api.createImage(formData).then((e) => {
       if (target.value !== undefined)
         target.value.value = '';
