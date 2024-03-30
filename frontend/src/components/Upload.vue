@@ -7,7 +7,8 @@ const returnCode = ref<string>("");
 
 const { userLoggedIn, updateUserLogged } = inject<{ userLoggedIn: String; updateUserLogged: (user: String) => void }>('user-logged')!;
 const { loggedIn, updateLoggedIn } = inject<{ loggedIn: boolean; updateLoggedIn: (user: boolean) => void }>('logged-in')!
-
+const sessionToken: any = inject('session-token')
+const sessionTokenValue: string = sessionToken.sessionToken._value;
 function submitFile() {
   if (target.value !== null && target.value !== undefined && target.value.files !== null) {
     const file = target.value.files[0];
