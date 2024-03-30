@@ -29,6 +29,8 @@ public class UserDBController implements InitializingBean {
   @Autowired
   private JdbcTemplate jdbcTemplate;
 
+  @Value("${token.expiration_duration.hours}")
+  int expiration_duration;  // Le nombre d'heures avant qu'un token de session ne soit plus valable
 
 
   @Override
@@ -81,10 +83,23 @@ public class UserDBController implements InitializingBean {
   // Méthode appelée lorsqu'un utilisateur fait une requête, pour vérifier que le token correspond bien à un utilisateur,
   // et déterminer l'utilisateur en question
   public String checkToken(String tokenSession) {
-    String sqlRequest ="SELECT name FROM utilisateurs_images WHERE session_token = '" + tokenSession + "'";
+    String sqlRequest ="SELECT name, timestamp_session FROM utilisateurs_images WHERE session_token = '" + tokenSession + "'";
     try {
-      String username = jdbcTemplate.queryForObject(sqlRequest, String.class);
-      return username; 
+      return jdbcTemplate
+          .queryForObject(sqlRequest, (rs, rowNum) -> {
+            String name = rs.getString("name");
+            String timestamp_session = rs.getString("timestamp_session");
+            long timestamp_now = new Date().getTime();
+            System.out.println("Date creation " + new Date(Long.parseLong(timestamp_session)));
+            long time_elapsed = timestamp_now - (Long.parseLong(timestamp_session));
+            long hours_elapsed = time_elapsed / 1000 / 60/ 60;
+            if (hours_elapsed > expiration_duration) {
+              // Le token n'est plus considéré comme valide, il est expiré, donc ce check de token échoue
+              return "";
+            }
+            return name;
+
+          });
     }
     catch (Exception e) {
       return "";
