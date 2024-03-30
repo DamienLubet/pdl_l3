@@ -11,8 +11,6 @@ const sizeCarousel = ref<number>(2);
 api.getImageList()
     .then((data) => {
         imageList.value = data;
-        console.log("TTTTT");
-        console.log(imageList.value[0]);
         // initialize carousel indexes
         for (let i = 0; i < sizeCarousel.value; i++) {
             if (i >= imageList.value.length) {
@@ -38,7 +36,7 @@ function changeIndex(delta: number) {
 }
 
 function showImage(id: number) {
-  router.push({ name: 'options', params: { id: id } })
+    router.push({ name: 'options', params: { id: id } })
 }
 
 </script>
@@ -53,7 +51,8 @@ function showImage(id: number) {
             <button class="boutonCarrousel" style="margin-right: -4vw;" @click="changeIndex(-1)">
                 &lt;
             </button>
-            <Image style="cursor: pointer" v-for="index in displayedIndexs" :id="imageList[index].id" :key="imageList[index].id" @click="showImage(imageList[index].id)"/>
+            <Image style="cursor: pointer" v-for="index in displayedIndexs" :id="imageList[index].id"
+                :key="imageList[index].id" @click="showImage(imageList[index].id)" />
             <button class="boutonCarrousel" style="margin-left: -4vw;" @click="changeIndex(1)">&gt</button>
         </div>
 

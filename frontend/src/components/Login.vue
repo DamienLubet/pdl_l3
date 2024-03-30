@@ -57,8 +57,8 @@ function handleRegister() {
         })
 }
 function logAsGuest() {
-    updateUserLogged("Guest");
-    updateSessionToken("");
+    updateUserLogged('Guest');
+    updateSessionToken('');
     updateLoggedIn(true);
     toast.success("Logged as a guest")
 }
