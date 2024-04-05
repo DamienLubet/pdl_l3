@@ -133,4 +133,15 @@ public class UserController {
     }
     
 
+    @RequestMapping(value="/delete", method=RequestMethod.POST)
+    public ResponseEntity<?> delete(@RequestParam("user") String user) {
+        try{
+            System.out.println("delete user :" + user);
+            userDbController.delete(user);
+            return new ResponseEntity<>("User Account is deleted", HttpStatus.OK);
+        } catch (Exception e){
+        return new ResponseEntity<>("User not found", HttpStatus.NOT_FOUND);
+        }
+    }
+    
 }

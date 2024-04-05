@@ -121,6 +121,11 @@ public class UserDBController implements InitializingBean {
     jdbcTemplate.update("UPDATE utilisateurs_images SET watermark = ? WHERE name = ?", 
                         watermark, username);
   }
+
+  public void delete(final String user) throws Exception{
+    String sqlRequest = "DELETE FROM utilisateurs_images WHERE name = ?";
+    jdbcTemplate.update(sqlRequest, user);
+  }
 }
 
 
