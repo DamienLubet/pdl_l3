@@ -38,7 +38,7 @@ public class UserDBController implements InitializingBean {
     // Create table
     jdbcTemplate
         .execute(
-            "CREATE TABLE IF NOT EXISTS utilisateurs_images (name VARCHAR(30) NOT NULL UNIQUE PRIMARY KEY, password VARCHAR(30), timestamp_creation VARCHAR(30), session_token VARCHAR(32), timestamp_session VARCHAR(30))");
+            "CREATE TABLE IF NOT EXISTS utilisateurs_images (name VARCHAR(30) NOT NULL UNIQUE PRIMARY KEY, password VARCHAR(30), timestamp_creation VARCHAR(30), session_token VARCHAR(32), timestamp_session VARCHAR(30), watermark VARCHAR(15))");
   }
 
   // Méthode pour register un nouvel utilisateur. Le champ name est UNIQUE, donc on a pas besoin de vérifier qu'il n'est pas déjà pris
@@ -107,13 +107,19 @@ public class UserDBController implements InitializingBean {
   }
 
   public User getUserInfo(String username) throws Exception {
-    String sqlRequest = "SELECT name, timestamp_creation FROM utilisateurs_images WHERE name = '" + username + "'";
+    String sqlRequest = "SELECT name, timestamp_creation, watermark FROM utilisateurs_images WHERE name = '" + username + "'";
     return jdbcTemplate.queryForObject(sqlRequest, (rs, rowNum) -> {
       String name = rs.getString("name");
       String timestamp_creation = rs.getString("timestamp_creation");
-      return new User(name, timestamp_creation);
+      String watermark = rs.getString("watermark");
+      return new User(name, timestamp_creation, watermark);
     });
     
+  }
+
+  public void setWatermark(String username, String watermark) throws Exception {
+    jdbcTemplate.update("UPDATE utilisateurs_images SET watermark = ? WHERE name = ?", 
+                        watermark, username);
   }
 }
 

@@ -103,9 +103,10 @@ public class ImageController {
       String contentType = type.equalsIgnoreCase("png") ? MediaType.IMAGE_PNG_VALUE : MediaType.IMAGE_JPEG_VALUE;
       try {
         String username = userDbController.checkToken(token);
+        User user = userDbController.getUserInfo(image.get().getOwner());
         if(!username.equals(image.get().getOwner())){
           //on ajoute un watermark si l'utilisateur ne regarde pas ses propres images
-          byte[] dataWater = image.get().addWatermark(image.get().getOwner());  
+          byte[] dataWater = image.get().addWatermark(user.getWatermark());  
           return ResponseEntity.ok().contentType(MediaType.parseMediaType(contentType)).body(dataWater);
         }
         return ResponseEntity.ok().contentType(MediaType.parseMediaType(contentType)).body(image.get().getData());

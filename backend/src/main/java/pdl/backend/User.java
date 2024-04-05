@@ -21,12 +21,19 @@ public class User {
  
   private String username;
   private String timestamp_creation;    // Timestamp de la création du compte
+  private String watermark;
 
 
- 
-  public User(final String username, final String timestamp_creation) {
+
+  public User(final String username, final String timestamp_creation, final String watermark) {
     this.username = username;
     this.timestamp_creation = timestamp_creation;
+    if(watermark == null){
+      this.watermark = username;
+    }
+    else{
+      this.watermark = watermark;
+    }
   }
 
     public String getUsername() {
@@ -34,6 +41,9 @@ public class User {
     }
     public String getTimestampCreation() {
         return this.timestamp_creation;
+    }
+    public String getWatermark(){
+      return this.watermark;
     }
 
 

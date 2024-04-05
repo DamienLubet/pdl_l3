@@ -120,4 +120,17 @@ public class UserController {
         }
     }
 
+    @RequestMapping(value="/userinfos", method=RequestMethod.POST)
+    public ResponseEntity<?> setWatermark(@RequestParam("user") String user, @RequestParam("watermark") String watermark) {
+        try{
+            System.out.println("User : " + user);
+            userDbController.setWatermark(user, watermark);
+            System.out.println("Watermark :" + watermark);
+            return new ResponseEntity<>("Watermark successfuly modified", HttpStatus.OK);
+        } catch (Exception e){
+        return new ResponseEntity<>("User not found", HttpStatus.NOT_FOUND);
+        }
+    }
+    
+
 }
