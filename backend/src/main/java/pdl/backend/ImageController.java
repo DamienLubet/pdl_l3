@@ -128,6 +128,7 @@ public class ImageController {
       ObjectNode objectNode = mapper.createObjectNode();
       objectNode.put("id", image.getId());
       objectNode.put("name", image.getName());
+      objectNode.put("owner", image.getOwner());
       int index_type = image.getName().lastIndexOf(".") + 1;
       String type = image.getName().substring(index_type);
       MediaType mediaType = MediaType.IMAGE_JPEG;
@@ -207,6 +208,8 @@ public class ImageController {
       //name
       objectNode.put("name", image.getName());
 
+      objectNode.put("owner", image.getOwner());
+
       //type
       int index_type = image.getName().lastIndexOf(".") + 1;
       String type = image.getName().substring(index_type);
@@ -248,7 +251,8 @@ public class ImageController {
       
       //id
       objectNode.put("id", image.getId());
-      
+      objectNode.put("owner", image.getOwner());
+
       //name
       objectNode.put("name", image.getName());
 

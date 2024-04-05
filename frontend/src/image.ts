@@ -5,4 +5,5 @@ export interface ImageType {
   size: string;
   weight: number;
   score: number;
+  owner: string;
 }

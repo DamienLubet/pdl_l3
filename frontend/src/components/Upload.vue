@@ -4,6 +4,9 @@ import { api } from '@/http-api';
 
 const target = ref<HTMLInputElement>();
 const returnCode = ref<string>("");
+
+const { userLoggedIn, updateUserLogged } = inject<{ userLoggedIn: String; updateUserLogged: (user: String) => void }>('user-logged')!;
+const { loggedIn, updateLoggedIn } = inject<{ loggedIn: boolean; updateLoggedIn: (user: boolean) => void }>('logged-in')!
 const sessionToken: any = inject('session-token')
 const sessionTokenValue: string = sessionToken.sessionToken._value;
 function submitFile() {
@@ -34,10 +37,15 @@ function handleFileUpload(event: Event) {
   returnCode.value = "";
   target.value = (event.target as HTMLInputElement);
 }
+
+function logOut() {
+  updateLoggedIn(false);
+  updateUserLogged('');
+}
 </script>
 
 <template>
-  <div class="container">
+  <div v-if="userLoggedIn != 'Guest'" class="container">
     <h1>Upload an image to the server</h1>
     <input style="display: none;" type="file" id="file" ref="file" @change="handleFileUpload" />
 
@@ -45,7 +53,7 @@ function handleFileUpload(event: Event) {
       <button class="btnBrowse" onclick="document.getElementById('file').click();">Browse</button>
 
       <p style="color: #00b4d8;width: 45%;font-size: 120%;">{{ (target == undefined || target.files == undefined ||
-      target.files.length == 0) ? '' : target.files[0].name }}</p>
+    target.files.length == 0) ? '' : target.files[0].name }}</p>
       <!-- On n'affiche pas réellement l'input car c'est moche, on affiche plutôt un bouton qui redirige vers cette input lors du click -->
 
     </div>
@@ -54,6 +62,10 @@ function handleFileUpload(event: Event) {
     <div>
       <button class="submitButton" @click="submitFile">Submit</button>
     </div>
+  </div>
+  <div v-else class="container">
+    <h1>You can't upload an image when logged as a guest</h1>
+    <p @click="logOut" style="text-decoration: underline; cursor: pointer">Go back to login screen</p>
   </div>
 </template>
 
