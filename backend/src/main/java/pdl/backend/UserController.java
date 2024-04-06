@@ -71,6 +71,7 @@ public class UserController {
 
     @RequestMapping(value="/checktoken", method=RequestMethod.GET)
     public ResponseEntity<?> checktoken(@RequestParam("token") String token, RedirectAttributes redirectAttributes) {
+        //récupère l'utilisateur associé à un utilisateur
         try{
         String name = userDbController.checkToken(token);
         if (name.equals("")) {
@@ -112,6 +113,8 @@ public class UserController {
         ObjectNode objectNode = mapper.createObjectNode();
         objectNode.put("username", userInfos.getUsername());
         objectNode.put("timestamp_creation", userInfos.getTimestampCreation());
+        objectNode.put("watermark", userInfos.getWatermark());
+        objectNode.put("credits", userInfos.getCredit());
         return new ResponseEntity<ObjectNode>(objectNode, HttpStatus.OK);
 
 
@@ -120,8 +123,10 @@ public class UserController {
         }
     }
 
+
     @RequestMapping(value="/userinfos", method=RequestMethod.POST)
     public ResponseEntity<?> setWatermark(@RequestParam("user") String user, @RequestParam("watermark") String watermark) {
+        //L'utilisateur peut modifier le watermark que verront les autres utilisateurs sur ses images
         try{
             System.out.println("User : " + user);
             userDbController.setWatermark(user, watermark);
