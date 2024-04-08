@@ -56,7 +56,7 @@ function toggleWatermarkInput() {
 
 function changeWatermark(user: string | undefined, watermark: string) {
     if(user){
-        api.setWartermark(user, watermark)
+        api.setWatermark(user, watermark)
             .then((data) => {
                 console.log(data);
                 showWatermarkInput.value = false;
