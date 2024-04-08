@@ -7,6 +7,8 @@ const returnCode = ref<string>("");
 
 const { userLoggedIn, updateUserLogged } = inject<{ userLoggedIn: String; updateUserLogged: (user: String) => void }>('user-logged')!;
 const { loggedIn, updateLoggedIn } = inject<{ loggedIn: boolean; updateLoggedIn: (user: boolean) => void }>('logged-in')!
+const { creditsBalance, updateCreditsBalance, getCreditsBalance } = inject<{ creditsBalance: number; updateCreditsBalance: (user: number) => void; getCreditsBalance: () => void }>('credits-balance')!
+
 const sessionToken: any = inject('session-token')
 const sessionTokenValue: string = sessionToken.sessionToken._value;
 function submitFile() {
@@ -22,6 +24,7 @@ function submitFile() {
       if (target.value !== undefined)
         target.value.value = '';
       returnCode.value = e;
+      getCreditsBalance();
     }).catch(e => {
       console.log(e);
       returnCode.value = "Cant upload image: " + e.response.statusText;

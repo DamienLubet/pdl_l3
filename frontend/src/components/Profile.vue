@@ -16,27 +16,39 @@ const userInfo = ref<UserType>();
 function showImage(id: number) {
     router.push({ name: 'options', params: { id: id } })
 }
-api.getUserImageList(props.user)
-    .then((data) => {
-        console.log(data);
-        imageList.value = data;
-    })
-    .catch(e => {
-        console.log(e.message);
-    });
-api.getUserInfos(props.user)
-    .then((data) => {
-        console.log(data);
-        userInfo.value = data;
-    })
-    .catch(e => {
-        console.log(e);
-    })
+
+const { userLoggedIn, updateUserLogged } = inject<{ userLoggedIn: String; updateUserLogged: (user: String) => void }>('user-logged')!;
+const { loggedIn, updateLoggedIn } = inject<{ loggedIn: boolean; updateLoggedIn: (user: boolean) => void }>('logged-in')!
+
+function logOut() {
+    updateLoggedIn(false);
+    updateUserLogged('');
+}
+
+if (props.user != "Guest") {
+    api.getUserImageList(props.user)
+        .then((data) => {
+            console.log(data);
+            imageList.value = data;
+        })
+        .catch(e => {
+            console.log(e.message);
+        });
+    api.getUserInfos(props.user)
+        .then((data) => {
+            console.log(data);
+            userInfo.value = data;
+        })
+        .catch(e => {
+            console.log(e);
+        })
+}
+
 
 </script>
 
 <template>
-    <div class="container" style="margin-bottom: 3vh;">
+    <div v-if="userInfo != undefined" class="container" style="margin-bottom: 3vh;">
         <h1>Infos</h1>
         <div
             style="display: flex; border-radius: 15px; border: 1px solid white; width: 50%; align-items: center; justify-content: center;">
@@ -54,7 +66,7 @@ api.getUserInfos(props.user)
             </div>
         </div>
     </div>
-    <div class="container">
+    <div v-if="userInfo != undefined" class="container">
         <h1>Images of {{ props.user }}</h1>
 
         <div
@@ -62,6 +74,12 @@ api.getUserInfos(props.user)
             <Image style="cursor: pointer; width: 18vw" v-for="img in imageList" :id="img.id" :key="img.id"
                 @click="showImage(img.id)" />
         </div>
+    </div>
+    <div v-if="userInfo == undefined" class="container">
+
+
+        <h1>You can't upload an image when logged as a guest</h1>
+        <p @click="logOut" style="text-decoration: underline; cursor: pointer">Go back to login screen</p>
     </div>
 </template>
 

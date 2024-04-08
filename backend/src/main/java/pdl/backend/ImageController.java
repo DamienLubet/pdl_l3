@@ -121,6 +121,42 @@ public class ImageController {
     return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
   }
 
+@RequestMapping(value = "/unlock/{id}", method = RequestMethod.GET, produces = {MediaType.IMAGE_JPEG_VALUE, MediaType.IMAGE_PNG_VALUE})
+  public ResponseEntity<?> unlockImage(@PathVariable("id") long id, @RequestParam("token") String token) {
+    Optional<Image> image = dbController.retrieve(id);
+
+    if (image.isPresent()) {
+      int index_type = image.get().getName().lastIndexOf(".") + 1;
+      String type = image.get().getName().substring(index_type);
+      String contentType = type.equalsIgnoreCase("png") ? MediaType.IMAGE_PNG_VALUE : MediaType.IMAGE_JPEG_VALUE;
+      try {
+        String username = userDbController.checkToken(token);
+        if (username.equals("")) {
+          return new ResponseEntity<>("Invalid session token", HttpStatus.BAD_REQUEST);
+        }
+        String owner = image.get().getOwner();
+        if (username.equals(owner)) {
+          return new ResponseEntity<>("Can't unlock this image, it's yours", HttpStatus.BAD_REQUEST);
+        }
+        // Ici on a pas besoin de faire de check normalement, on a déjà check au moment de vérifier le token de session
+        User user = userDbController.getUserInfo(username);
+        if (user.getCredit() < 10) {
+          return new ResponseEntity<>("Credits balance too small", HttpStatus.BAD_REQUEST);
+        }
+        else {
+          userDbController.updateCredits(username, -10);
+          return ResponseEntity.ok().contentType(MediaType.parseMediaType(contentType)).body(image.get().getData());
+        }
+
+        
+        
+      } catch (Exception e) {
+        e.printStackTrace();
+        return new ResponseEntity<>("null", HttpStatus.NO_CONTENT);
+      }
+    }
+    return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
+  }
   // Nouvelle requête que l'on a ajouté pour les besoins du frontend
   @RequestMapping(value = "/images/{id}/metadata", method = RequestMethod.GET, produces = "application/json")
   public ArrayNode getImageMetadata(@PathVariable("id") long id) {
@@ -193,7 +229,7 @@ public class ImageController {
       return new ResponseEntity<>("Only images with 3 bands are supported", HttpStatus.UNSUPPORTED_MEDIA_TYPE);
       }
       dbController.create(new Image(file.getOriginalFilename(), file.getBytes(), owner));
-      userDbController.incrementCredit(owner, 1);
+      userDbController.updateCredits(owner, 5);
     } catch (IOException e) {
       return new ResponseEntity<>("Failure to read file", HttpStatus.NO_CONTENT);
     }
