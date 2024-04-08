@@ -7,10 +7,7 @@ import router from "@/router";
 import { UserType } from '@/user';
 
 
-const props = defineProps<{ user: String }>()
-
 const imageList = ref<ImageType[]>([]);
-const userInfo = ref<UserType>();
 
 function showImage(id: number) {
     router.push({ name: 'options', params: { id: id } })
@@ -22,14 +19,7 @@ api.getImageList()
     .catch(e => {
         console.log(e.message);
     });
-api.getUserInfos(props.user)
-    .then((data) => {
-        console.log(data);
-        userInfo.value = data;
-    })
-    .catch(e => {
-        console.log(e);
-    })
+
 
 </script>
 
@@ -38,8 +28,8 @@ api.getUserInfos(props.user)
         <h1>Images</h1>
         <div
             style="display: grid; align-items: center;  grid-template-columns: repeat(5, 1fr); grid-gap: 1vw; width: 100%; margin-left: 2vw">
-            <Image style="cursor: pointer; width: 11vw; height: 11vh;" v-for="img in imageList" :id="img.id" :key="img.id"
-                @click="showImage(img.id)" />
+            <Image style="cursor: pointer; width: 11vw; height: 11vh;" v-for="img in imageList" :id="img.id"
+                :key="img.id" @click="showImage(img.id)" />
         </div>
     </div>
 </template>
