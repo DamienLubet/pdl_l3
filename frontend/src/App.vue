@@ -94,7 +94,7 @@ function logOut() {
           <router-link to="/gallery">Gallery</router-link>
         </li>
         <li>
-          <router-link to="/">Users</router-link>
+          <router-link to="/users">Users</router-link>
         </li>
 
         <li v-if="loggedIn && userLoggedIn != 'Guest'"
