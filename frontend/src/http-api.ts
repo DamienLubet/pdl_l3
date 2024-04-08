@@ -1,6 +1,7 @@
 import axios, { AxiosResponse, AxiosError } from 'axios';
 import { ImageType } from '@/image';
 import { UserType } from './user';
+import { userInfo } from 'os';
 
 const instance = axios.create({
   baseURL: "/",
@@ -31,4 +32,5 @@ export const api = {
   getUserInfos: (user: String): Promise<UserType> =>
     requests.get(`userinfos?user=${user}`, {}),
   unlockImage: (id: number, token: string): Promise<Blob> => requests.get(`unlock/${id}?token=${token}`, { responseType: "blob" }),
+  setWartermark: (user: String, watermark: String): Promise<String> => requests.post(`userinfos?user=${user}&watermark=${watermark}`, {}),
 };
