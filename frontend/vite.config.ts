@@ -26,7 +26,11 @@ export default defineConfig({
       },
       '/userinfos': {
         target: 'http://localhost:8181' // Spring boot backend address
+      },
+      '/unlock': {
+        target: 'http://localhost:8181' // Spring boot backend address
       }
+
     }
   },
   build: {

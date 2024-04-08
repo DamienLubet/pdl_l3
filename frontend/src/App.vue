@@ -4,6 +4,8 @@ import { provide } from 'vue'
 import LoginComponent from './components/Login.vue'
 import { api } from './http-api';
 import { useToast } from "vue-toastification";
+import router from "@/router";
+
 
 const toast = useToast();
 
@@ -21,12 +23,27 @@ const sessionToken = ref<String>('');
 function updateSessionToken(newValue: String) {
   sessionToken.value = newValue;
 }
+
+const creditsBalance = ref<number>(-1);
+function updateCreditsBalance(newValue: number) {
+  creditsBalance.value = newValue;
+}
+function getCreditsBalance() {
+  api.getUserInfos(userLoggedIn.value)
+    .then((data) => {
+      console.log(data);
+      updateCreditsBalance(data.credits);
+    })
+    .catch(e => {
+      console.log(e);
+    })
+}
 // On utilise la méthode provide, pour fournir ces valeurs à toutes les vues descendantes de App.vue (c'est à dire 
 // toutes les vues de l'application). Cela évite de devoir passer les props tout le temps
 provide('user-logged', { userLoggedIn, updateUserLogged });
 provide('logged-in', { loggedIn, updateLoggedIn });
 provide('session-token', { sessionToken, updateSessionToken });
-
+provide('credits-balance', { creditsBalance, updateCreditsBalance, getCreditsBalance })
 
 // On regarde dans le local storage si on a un token de session en cours, et si il est valide
 function checkLocalStorageToken() {
@@ -38,6 +55,7 @@ function checkLocalStorageToken() {
     updateLoggedIn(true);
     updateUserLogged(e);
     updateSessionToken(String(currentToken));
+    getCreditsBalance();
   })
     .catch((e) => {
       // Si le login a échoué: afficher message d'erreur
@@ -53,6 +71,8 @@ function logOut() {
   updateLoggedIn(false);
   toast.info("Logged out, bye " + userLoggedIn.value)
 }
+
+
 
 
 </script>
@@ -77,9 +97,14 @@ function logOut() {
           <router-link to="/">Users</router-link>
         </li>
 
+        <li v-if="loggedIn && userLoggedIn != 'Guest'"
+          style="cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center;"
+          @click="router.push({ name: 'profile', params: { user: userLoggedIn.toString() } })" title="Go to profile">
+          <span>{{ userLoggedIn }}</span>
+          <span>{{ creditsBalance }} credits</span>
+        </li>
         <li v-if="loggedIn">
-
-          <button :title='"Click to logout"' @click="logOut"> Your profile</button>
+          <button :title='"Click to logout"' @click="logOut"> Log out</button>
         </li>
       </ul>
     </nav>
@@ -143,6 +168,7 @@ body {
   justify-content: space-around;
   /* Centrer les éléments de la liste horizontalement */
 }
+
 
 
 li a {

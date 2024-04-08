@@ -7,6 +7,8 @@ import { useToast } from "vue-toastification";
 const { userLogged, updateUserLogged } = inject<{ userLogged: String; updateUserLogged: (user: String) => void }>('user-logged')!;
 const { loggedIn, updateLoggedIn } = inject<{ loggedIn: boolean; updateLoggedIn: (user: boolean) => void }>('logged-in')!
 const { sessionToken, updateSessionToken } = inject<{ sessionToken: String; updateSessionToken: (user: String) => void }>('session-token')!
+const { creditsBalance, updateCreditsBalance, getCreditsBalance } = inject<{ creditsBalance: number; updateCreditsBalance: (user: number) => void; getCreditsBalance: () => void }>('credits-balance')!
+
 
 const selectedMode = ref<String>('login');    // login ou register
 const username = ref<String>('');
@@ -35,6 +37,8 @@ function handleLogin() {
         updateSessionToken(e);
         updateUserLogged(userInput);
         updateLoggedIn(true);
+        // va mettre à jour la balance de crédits
+        getCreditsBalance();
         toast.success("Logged in, welcome " + userInput);
     })
         .catch((e) => {

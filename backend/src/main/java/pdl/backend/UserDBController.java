@@ -90,7 +90,6 @@ public class UserDBController implements InitializingBean {
             String name = rs.getString("name");
             String timestamp_session = rs.getString("timestamp_session");
             long timestamp_now = new Date().getTime();
-            System.out.println("Date creation " + new Date(Long.parseLong(timestamp_session)));
             long time_elapsed = timestamp_now - (Long.parseLong(timestamp_session));
             long hours_elapsed = time_elapsed / 1000 / 60/ 60;
             if (hours_elapsed > expiration_duration) {
@@ -123,23 +122,15 @@ public class UserDBController implements InitializingBean {
                         watermark, username);
   }
 
-  public boolean incrementCredit(String username, int value){
+  public void updateCredits(String username, int value){
     //récupère le nombre de crédits de l'utilisateur pour l'incrémenter
     String sqlRequest = "SELECT credits FROM utilisateurs_images WHERE name = ?";
     int credits = jdbcTemplate.queryForObject(sqlRequest, Integer.class, username);
-    if (value < 0){
-      credits += value;
-      if(credits < 0){
-        return false; // on ne fais rien
-      }
-    }
-    else{
-      credits += value;
-    }
+    credits += value;
+    
     //mets à jour la DB avec la nouvelle valeur
     String sqlUpdate = "UPDATE utilisateurs_images SET credits = ? WHERE name = ?";
     jdbcTemplate.update(sqlUpdate, credits, username);
-    return true;  // incrementation fait avec succès
   }
 
   public void delete(final String user) throws Exception{
