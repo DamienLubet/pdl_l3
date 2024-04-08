@@ -108,7 +108,7 @@ function logOut() {
             </svg></span>
         </li>
         <li v-if="loggedIn">
-          <a style=" cursor: pointer; background-color: #FF6A69; border-radius: 15px; height: 2vh; max-height: 4vh;
+          <a style="display: flex; align-items: center; cursor: pointer; background-color: #FF6A69; border-radius: 15px; height: 2vh; max-height: 4vh;
           padding: 10px; " :title='" Click to logout"' @click="logOut"> Log out</a>
         </li>
       </ul>
