@@ -49,7 +49,7 @@ api.getUserInfos(props.user)
                 <p>Account creation</p>
             </div>
             <div style="width: 33%">
-                <p>XX</p>
+                <p>{{ userInfo?.credits }}</p>
                 <p>Credits</p>
             </div>
         </div>

@@ -38,13 +38,13 @@ public class UserDBController implements InitializingBean {
     // Create table
     jdbcTemplate
         .execute(
-            "CREATE TABLE IF NOT EXISTS utilisateurs_images (name VARCHAR(30) NOT NULL UNIQUE PRIMARY KEY, password VARCHAR(30), timestamp_creation VARCHAR(30), session_token VARCHAR(32), timestamp_session VARCHAR(30))");
+            "CREATE TABLE IF NOT EXISTS utilisateurs_images (name VARCHAR(30) NOT NULL UNIQUE PRIMARY KEY, password VARCHAR(30), timestamp_creation VARCHAR(30), credits INT NOT NULL, session_token VARCHAR(32), timestamp_session VARCHAR(30), watermark VARCHAR(15))");
   }
 
   // Méthode pour register un nouvel utilisateur. Le champ name est UNIQUE, donc on a pas besoin de vérifier qu'il n'est pas déjà pris
   // L'insertion lève une exception si le nom était déjà pris
   public void add_user(String username, String password) throws Exception {
-    jdbcTemplate.update("INSERT INTO utilisateurs_images VALUES (?, ?, ?)", username, password, new Date().getTime()); 
+    jdbcTemplate.update("INSERT INTO utilisateurs_images VALUES (?, ?, ?, ?)", username, password, new Date().getTime(), 0); 
   }
 
   public String login(String username, String password) throws Exception {
@@ -107,13 +107,44 @@ public class UserDBController implements InitializingBean {
   }
 
   public User getUserInfo(String username) throws Exception {
-    String sqlRequest = "SELECT name, timestamp_creation FROM utilisateurs_images WHERE name = '" + username + "'";
+    String sqlRequest = "SELECT name, timestamp_creation, credits, watermark FROM utilisateurs_images WHERE name = '" + username + "'";
     return jdbcTemplate.queryForObject(sqlRequest, (rs, rowNum) -> {
       String name = rs.getString("name");
       String timestamp_creation = rs.getString("timestamp_creation");
-      return new User(name, timestamp_creation);
+      int credits = rs.getInt("credits");
+      String watermark = rs.getString("watermark");
+      return new User(name, timestamp_creation, watermark, credits);
     });
     
+  }
+
+  public void setWatermark(String username, String watermark) throws Exception {
+    jdbcTemplate.update("UPDATE utilisateurs_images SET watermark = ? WHERE name = ?", 
+                        watermark, username);
+  }
+
+  public boolean incrementCredit(String username, int value){
+    //récupère le nombre de crédits de l'utilisateur pour l'incrémenter
+    String sqlRequest = "SELECT credits FROM utilisateurs_images WHERE name = ?";
+    int credits = jdbcTemplate.queryForObject(sqlRequest, Integer.class, username);
+    if (value < 0){
+      credits += value;
+      if(credits < 0){
+        return false; // on ne fais rien
+      }
+    }
+    else{
+      credits += value;
+    }
+    //mets à jour la DB avec la nouvelle valeur
+    String sqlUpdate = "UPDATE utilisateurs_images SET credits = ? WHERE name = ?";
+    jdbcTemplate.update(sqlUpdate, credits, username);
+    return true;  // incrementation fait avec succès
+  }
+
+  public void delete(final String user) throws Exception{
+    String sqlRequest = "DELETE FROM utilisateurs_images WHERE name = ?";
+    jdbcTemplate.update(sqlRequest, user);
   }
 }
 
