@@ -28,6 +28,7 @@ export const api = {
   login: (username: String, password: String): Promise<String> => requests.post('login', { username: username, password: password }),
   register: (username: String, password: String): Promise<String> => requests.post('register', { username: username, password: password }),
   checkToken: (token: String): Promise<String> => requests.get(`checktoken?token=${token}`, {}),
-  getUserInfos: (user: String): Promise<UserType> => requests.get(`userinfos/${user}`, {}),
-  getUserList: (): Promise<UserType[]> => requests.get('userinfos', {}),
+  getUserInfos: (user: String): Promise<UserType> =>
+    requests.get(`userinfos?user=${user}`, {}),
+  unlockImage: (id: number, token: string): Promise<Blob> => requests.get(`unlock/${id}?token=${token}`, { responseType: "blob" }),
 };

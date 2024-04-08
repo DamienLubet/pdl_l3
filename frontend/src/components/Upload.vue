@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import { inject, ref } from 'vue';
 import { api } from '@/http-api';
+import { toastInjectionKey, useToast } from 'vue-toastification';
 
 const target = ref<HTMLInputElement>();
-const returnCode = ref<string>("");
+const toast = useToast();
 
 const { userLoggedIn, updateUserLogged } = inject<{ userLoggedIn: String; updateUserLogged: (user: String) => void }>('user-logged')!;
 const { loggedIn, updateLoggedIn } = inject<{ loggedIn: boolean; updateLoggedIn: (user: boolean) => void }>('logged-in')!
+const { creditsBalance, updateCreditsBalance, getCreditsBalance } = inject<{ creditsBalance: number; updateCreditsBalance: (user: number) => void; getCreditsBalance: () => void }>('credits-balance')!
+
 const sessionToken: any = inject('session-token')
 const sessionTokenValue: string = sessionToken.sessionToken._value;
 function submitFile() {
@@ -21,10 +24,10 @@ function submitFile() {
     api.createImage(formData).then((e) => {
       if (target.value !== undefined)
         target.value.value = '';
-      returnCode.value = e;
+      toast.success("Uploaded image");
+      getCreditsBalance();
     }).catch(e => {
-      console.log(e);
-      returnCode.value = "Cant upload image: " + e.response.statusText;
+      toast.error(e.response.data);
       // if (target.value !== undefined) {
       //   target.value = undefined;
       // }
@@ -34,7 +37,6 @@ function submitFile() {
 
 function handleFileUpload(event: Event) {
   target.value = undefined;
-  returnCode.value = "";
   target.value = (event.target as HTMLInputElement);
 }
 
@@ -57,8 +59,6 @@ function logOut() {
       <!-- On n'affiche pas réellement l'input car c'est moche, on affiche plutôt un bouton qui redirige vers cette input lors du click -->
 
     </div>
-    <p v-if='returnCode != ""'>{{ returnCode }}</p>
-    <p></p>
     <div>
       <button class="submitButton" @click="submitFile">Submit</button>
     </div>
