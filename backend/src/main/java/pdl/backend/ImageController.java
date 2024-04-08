@@ -104,23 +104,17 @@ public class ImageController {
       try {
         String username = userDbController.checkToken(token);
         String owner = image.get().getOwner();
-        if(!username.equals(owner) && !owner.equals("")){
-          //si l'utilisateur a au moins 5 credits, il a accès à l'image sans le watermark;
-          if(userDbController.incrementCredit(username, -5)){
-            System.out.println("pas de watermark");
-            return ResponseEntity.ok().contentType(MediaType.parseMediaType(contentType)).body(image.get().getData());
-          }
-          //sinon on ajoute un watermark si l'utilisateur ne regarde pas ses propres images
-          User user = userDbController.getUserInfo(image.get().getOwner());  
-          byte[] dataWater = image.get().addWatermark(user.getWatermark());  
+        if(!username.equals(owner)){
+          //on ajoute un watermark si l'utilisateur ne regarde pas ses propres images
+          byte[] dataWater = image.get().addWatermark(image.get().getOwner()); 
           return ResponseEntity.ok().contentType(MediaType.parseMediaType(contentType)).body(dataWater);
         }
-        else if(userDbController.incrementCredit(username, -5)){
-          return ResponseEntity.ok().contentType(MediaType.parseMediaType(contentType)).body(image.get().getData());
-        }
         
-        return ResponseEntity.ok().contentType(MediaType.parseMediaType(contentType)).body(image.get().getData());
+          return ResponseEntity.ok().contentType(MediaType.parseMediaType(contentType)).body(image.get().getData());
+        
+        
       } catch (Exception e) {
+        e.printStackTrace();
         return new ResponseEntity<>("null", HttpStatus.NO_CONTENT);
       }
     }
