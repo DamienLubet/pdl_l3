@@ -113,7 +113,7 @@ body {
 
 #contentContainer {
   display: flex;
-  height: 90vh;
+  /* height: 90vh; */
   margin-top: 5vh;
   flex-direction: column;
   align-items: center;

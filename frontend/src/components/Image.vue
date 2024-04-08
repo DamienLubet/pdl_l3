@@ -28,11 +28,10 @@ api.getImage(props.id, sessionTokenValue)
 </script>
 
 <template>
-  <div>
-    <img style="width: 25vw; height: 15vw; border-radius: 10px; margin: 0.2vw;" :id="'gallery-' + id">
+
+  <img style="width: 25vw; height: 15vw; border-radius: 10px; margin: 0.2vw;" :id="'gallery-' + id">
 
 
-  </div>
 </template>
 
 <style></style>

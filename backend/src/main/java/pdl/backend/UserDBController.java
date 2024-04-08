@@ -105,6 +105,16 @@ public class UserDBController implements InitializingBean {
       return "";
     }
   }
+
+  public User getUserInfo(String username) throws Exception {
+    String sqlRequest = "SELECT name, timestamp_creation FROM utilisateurs_images WHERE name = '" + username + "'";
+    return jdbcTemplate.queryForObject(sqlRequest, (rs, rowNum) -> {
+      String name = rs.getString("name");
+      String timestamp_creation = rs.getString("timestamp_creation");
+      return new User(name, timestamp_creation);
+    });
+    
+  }
 }
 
 
