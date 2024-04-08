@@ -106,7 +106,7 @@ public class ImageController {
         String owner = image.get().getOwner();
         if(!username.equals(owner)){
           //on ajoute un watermark si l'utilisateur ne regarde pas ses propres images
-          byte[] dataWater = image.get().addWatermark(image.get().getOwner()); 
+          byte[] dataWater = image.get().addWatermark(image.get().getWatermark()); 
           return ResponseEntity.ok().contentType(MediaType.parseMediaType(contentType)).body(dataWater);
         }
         
