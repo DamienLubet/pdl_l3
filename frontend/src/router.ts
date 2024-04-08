@@ -38,6 +38,12 @@ const routes: Array<RouteRecordRaw> = [
     component: () => import("./components/Carousel.vue"),
     props: true,
   },
+  {
+    path: "/gallery",
+    name: "gallery",
+    component: () => import("./components/Gallery.vue"),
+    props: true,
+  },
 ];
 
 const router = createRouter({
