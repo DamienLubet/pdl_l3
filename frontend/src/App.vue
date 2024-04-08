@@ -71,7 +71,7 @@ function logOut() {
           <router-link to="/carousel">Carousel</router-link>
         </li>
         <li>
-          <router-link to="/">Gallery</router-link>
+          <router-link to="/gallery">Gallery</router-link>
         </li>
         <li>
           <router-link to="/">Users</router-link>
