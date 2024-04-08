@@ -33,6 +33,12 @@ const routes: Array<RouteRecordRaw> = [
     props: true,
   },
   {
+    path: "/users",
+    name: "users",
+    component: () => import("./components/User.vue"),
+    props: true,
+  },
+  {
     path: "/carousel",
     name: "carousel",
     component: () => import("./components/Carousel.vue"),
