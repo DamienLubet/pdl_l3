@@ -106,7 +106,7 @@ public class UserController {
        }
     }
 
-    @RequestMapping(value="/users/{user}", method=RequestMethod.GET, produces = "application/json")
+    @RequestMapping(value="/userinfos/{user}", method=RequestMethod.GET, produces = "application/json")
     public ResponseEntity<?> userinfos(@PathVariable("user") String user, RedirectAttributes redirectAttributes) {
         try{
         User userInfos = userDbController.getUserInfo(user);
@@ -123,7 +123,7 @@ public class UserController {
         }
     }
 
-    @RequestMapping(value = "/users", method = RequestMethod.GET, produces = "application/json")
+    @RequestMapping(value = "/userinfos", method = RequestMethod.GET, produces = "application/json")
     @ResponseBody
     public ArrayNode getUserList() {
         List<User> users = userDbController.retrieveAll();
@@ -139,7 +139,7 @@ public class UserController {
         return nodes;
     }
 
-    @RequestMapping(value="/users/{user}", method=RequestMethod.POST)
+    @RequestMapping(value="/userinfos/{user}", method=RequestMethod.POST)
     public ResponseEntity<?> setWatermark(@PathVariable("user") String user, @RequestParam("watermark") String watermark) {
         //L'utilisateur peut modifier le watermark que verront les autres utilisateurs sur ses images
         try{
