@@ -97,6 +97,10 @@ public class UserController {
 
     @RequestMapping(value = "/register", method = RequestMethod.POST)
     public ResponseEntity<?> register(@RequestParam("username") String username, @RequestParam("password") String password,RedirectAttributes redirectAttributes) {
+       if (username.equals("Guest")) {
+            return new ResponseEntity<>("Guest is a special username that you can't take", HttpStatus.BAD_REQUEST);
+       }
+
        try{
         userDbController.add_user(username, password);
         System.out.println("User registered");
