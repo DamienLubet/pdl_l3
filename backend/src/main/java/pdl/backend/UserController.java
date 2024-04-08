@@ -106,8 +106,8 @@ public class UserController {
        }
     }
 
-    @RequestMapping(value="/userinfos", method=RequestMethod.GET, produces = "application/json")
-    public ResponseEntity<?> userinfos(@RequestParam("user") String user, RedirectAttributes redirectAttributes) {
+    @RequestMapping(value="/users/{user}", method=RequestMethod.GET, produces = "application/json")
+    public ResponseEntity<?> userinfos(@PathVariable("user") String user, RedirectAttributes redirectAttributes) {
         try{
         User userInfos = userDbController.getUserInfo(user);
         ObjectNode objectNode = mapper.createObjectNode();
@@ -123,9 +123,24 @@ public class UserController {
         }
     }
 
+    @RequestMapping(value = "/users", method = RequestMethod.GET, produces = "application/json")
+    @ResponseBody
+    public ArrayNode getUserList() {
+        List<User> users = userDbController.retrieveAll();
+        ArrayNode nodes = mapper.createArrayNode();
+        for (User user : users) {
+            ObjectNode objectNode = mapper.createObjectNode();
+            objectNode.put("username", user.getUsername());
+            objectNode.put("timestamp_creation", user.getTimestampCreation());
+            objectNode.put("watermark", user.getWatermark());
+            objectNode.put("credits", user.getCredit());
+            nodes.add(objectNode);
+        }
+        return nodes;
+    }
 
-    @RequestMapping(value="/userinfos", method=RequestMethod.POST)
-    public ResponseEntity<?> setWatermark(@RequestParam("user") String user, @RequestParam("watermark") String watermark) {
+    @RequestMapping(value="/users/{user}", method=RequestMethod.POST)
+    public ResponseEntity<?> setWatermark(@PathVariable("user") String user, @RequestParam("watermark") String watermark) {
         //L'utilisateur peut modifier le watermark que verront les autres utilisateurs sur ses images
         try{
             System.out.println("User : " + user);

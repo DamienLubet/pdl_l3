@@ -115,7 +115,25 @@ public class UserDBController implements InitializingBean {
       String watermark = rs.getString("watermark");
       return new User(name, timestamp_creation, watermark, credits);
     });
-    
+  }
+
+  public List<User> retrieveAll() {
+    try {
+      String sqlRequest = "SELECT name, timestamp_creation, credits, watermark FROM utilisateurs_images";
+      List<User> userList = jdbcTemplate
+          .query(sqlRequest, (rs, rowNum) -> {
+            String name = rs.getString("name");
+            String timestamp_creation = rs.getString("timestamp_creation");
+            int credits = rs.getInt("credits");
+            String watermark = rs.getString("watermark");
+            return new User(name, timestamp_creation, watermark, credits);
+
+          });
+      return userList;
+    } catch (Exception e) {
+      e.printStackTrace();
+      return null;
+    }
   }
 
   public void setWatermark(String username, String watermark) throws Exception {
