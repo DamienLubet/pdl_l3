@@ -30,7 +30,7 @@ export const api = {
   register: (username: String, password: String): Promise<String> => requests.post('register', { username: username, password: password }),
   checkToken: (token: String): Promise<String> => requests.get(`checktoken?token=${token}`, {}),
   getUserInfos: (user: String): Promise<UserType> =>
-    requests.get(`userinfos?user=${user}`, {}),
+    requests.get(`userinfos/${user}`, {}),
   unlockImage: (id: number, token: string): Promise<Blob> => requests.get(`unlock/${id}?token=${token}`, { responseType: "blob" }),
   getUserList: (): Promise<UserType[]> => requests.get('userinfos', {}),
   setWatermark: (user: String, watermark: String): Promise<String> => requests.post(`userinfos?user=${user}&watermark=${watermark}`, {}),

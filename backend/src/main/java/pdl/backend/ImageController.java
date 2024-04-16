@@ -29,13 +29,11 @@ import boofcv.io.image.UtilImageIO;
 import boofcv.struct.image.GrayU8;
 import boofcv.struct.image.GrayF32;
 import boofcv.struct.image.Planar;
-import java.io.InputStream;
+
 import javax.imageio.ImageIO;
 import java.util.Date;
 
 import java.awt.image.BufferedImage;
-import java.io.ByteArrayInputStream;
-
 import java.nio.file.DirectoryIteratorException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
@@ -104,9 +102,10 @@ public class ImageController {
       try {
         String username = userDbController.checkToken(token);
         String owner = image.get().getOwner();
-        if(!username.equals(owner)){
+        if(!username.equals(owner)  && !owner.equals("")){
           //on ajoute un watermark si l'utilisateur ne regarde pas ses propres images
-          byte[] dataWater = image.get().addWatermark(image.get().getWatermark()); 
+          User user = userDbController.getUserInfo(image.get().getOwner());
+          byte[] dataWater = image.get().addWatermark(user.getWatermark()); 
           return ResponseEntity.ok().contentType(MediaType.parseMediaType(contentType)).body(dataWater);
         }
         

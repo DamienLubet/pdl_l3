@@ -103,7 +103,6 @@ public class UserController {
 
        try{
         userDbController.add_user(username, password);
-        System.out.println("User registered");
         return new ResponseEntity<>("User registered successfully", HttpStatus.OK);
        }catch(Exception e){
         return new ResponseEntity<>("Username already taken", HttpStatus.BAD_REQUEST);
