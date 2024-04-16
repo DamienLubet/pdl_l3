@@ -112,6 +112,7 @@ const unlockImage = () => {
           imgElt.setAttribute("src", (reader.result as string));
 
         }
+        toast.success("Unlocked image ! You can save it if you wish, it will be watermarked again if you refresh")
       };
     })
     .catch(e => {

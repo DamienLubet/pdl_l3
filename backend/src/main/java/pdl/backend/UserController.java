@@ -142,13 +142,15 @@ public class UserController {
         return nodes;
     }
 
-    @RequestMapping(value="/userinfos/{user}", method=RequestMethod.POST)
-    public ResponseEntity<?> setWatermark(@PathVariable("user") String user, @RequestParam("watermark") String watermark) {
+    @RequestMapping(value="/setwatermark/{user}", method=RequestMethod.POST)
+    public ResponseEntity<?> setWatermark(@PathVariable("user") String user, @RequestParam("watermark") String watermark, @RequestParam("token") String token) {
         //L'utilisateur peut modifier le watermark que verront les autres utilisateurs sur ses images
         try{
-            System.out.println("User : " + user);
+            String userFromToken = userDbController.checkToken(token);
+            if (userFromToken.equals("") || !userFromToken.equals(user)) {
+                return new ResponseEntity<>("Invalid session token", HttpStatus.UNAUTHORIZED);
+            }
             userDbController.setWatermark(user, watermark);
-            System.out.println("Watermark :" + watermark);
             return new ResponseEntity<>("Watermark successfuly modified", HttpStatus.OK);
         } catch (Exception e){
         return new ResponseEntity<>("User not found", HttpStatus.NOT_FOUND);
