@@ -85,7 +85,7 @@ public class UserController {
     }
 
     @RequestMapping( value="/login", method=RequestMethod.POST)
-    public ResponseEntity<?> login(@RequestParam("username") String username, @RequestParam("password") String password, RedirectAttributes redirectAttributes) {
+    public ResponseEntity<?> login(@RequestParam("username") String username, @RequestParam("password") String password) {
         String token = null;
         try{
         token = userDbController.login(username, password);
@@ -97,7 +97,7 @@ public class UserController {
 
     @RequestMapping(value = "/register", method = RequestMethod.POST)
     public ResponseEntity<?> register(@RequestParam("username") String username, @RequestParam("password") String password,RedirectAttributes redirectAttributes) {
-       if (username.equals("Guest")) {
+       if (username.equals("Guest") || username.equals("")) {
             return new ResponseEntity<>("Guest is a special username that you can't take", HttpStatus.BAD_REQUEST);
        }
 
@@ -158,8 +158,8 @@ public class UserController {
     }
     
 
-    @RequestMapping(value="/delete", method=RequestMethod.POST)
-    public ResponseEntity<?> delete(@RequestParam("token") String token) {
+    @RequestMapping(value="/delete/{token}", method=RequestMethod.POST)
+    public ResponseEntity<?> delete(@PathVariable("token") String token) {
         try{
             String user = userDbController.checkToken(token);
             System.out.println("delete user :" + user);

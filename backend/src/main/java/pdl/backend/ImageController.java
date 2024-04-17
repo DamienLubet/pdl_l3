@@ -209,6 +209,9 @@ public class ImageController {
   public ResponseEntity<?> addImage(@RequestParam("file") MultipartFile file, @RequestParam("token") String token, RedirectAttributes redirectAttributes) {
     // check token is valid 
     String owner = userDbController.checkToken(token);
+    if(owner == null){
+      return new ResponseEntity<>("Invalid session token provided", HttpStatus.UNAUTHORIZED);
+    }
     if (owner.equals("")) {
       return new ResponseEntity<>("Invalid session token provided", HttpStatus.UNAUTHORIZED);
     }
