@@ -5,7 +5,9 @@ import { ImageType } from '@/image';
 import Image from './Image.vue';
 import router from "@/router";
 import { UserType } from '@/user';
+import { useToast } from 'vue-toastification';
 
+const toast = useToast();
 
 
 
@@ -13,18 +15,38 @@ const props = defineProps<{ user: String }>()
 
 const imageList = ref<ImageType[]>([]);
 const userInfo = ref<UserType>();
+// const watermarkInput = ref<String>;
+const user = ref<String>;
+const watermarkInput = ref<string>("");
+const editingWatermark = ref<boolean>(false);
+
+
 function showImage(id: number) {
     router.push({ name: 'options', params: { id: id } })
 }
 
 const { userLoggedIn, updateUserLogged } = inject<{ userLoggedIn: String; updateUserLogged: (user: String) => void }>('user-logged')!;
 const { loggedIn, updateLoggedIn } = inject<{ loggedIn: boolean; updateLoggedIn: (user: boolean) => void }>('logged-in')!
+const sessionToken: any = inject('session-token')
+const sessionTokenValue: string = sessionToken.sessionToken._value;
 
 function logOut() {
     updateLoggedIn(false);
     updateUserLogged('');
 }
 
+function refreshUserInfos() {
+    api.getUserInfos(props.user)
+        .then((data) => {
+            console.log(data);
+            userInfo.value = data;
+            // On initialise l'input à la valeur actuelle du watermark, pour bien avoir la sensation de la modifier, pas d'en créer une nouvelle non plus
+            watermarkInput.value = userInfo.value.watermark;
+        })
+        .catch(e => {
+            console.log(e);
+        })
+}
 if (props.user != "Guest") {
     api.getUserImageList(props.user)
         .then((data) => {
@@ -34,16 +56,33 @@ if (props.user != "Guest") {
         .catch(e => {
             console.log(e.message);
         });
-    api.getUserInfos(props.user)
-        .then((data) => {
-            console.log(data);
-            userInfo.value = data;
-        })
-        .catch(e => {
-            console.log(e);
-        })
+    refreshUserInfos();
 }
 
+function toggleWatermarkInput() {
+    editingWatermark.value = !editingWatermark.value;
+}
+
+function changeWatermark(user: string | undefined, watermark: string) {
+    // checking watermark is different from the one we had before, otherwise we would be sending an useless request
+    if (watermark == userInfo.value?.watermark) {
+        editingWatermark.value = false;
+        return;
+    }
+    if(user){
+        api.setWatermark(user, watermark, sessionTokenValue)
+            .then((data) => {
+                console.log(data);
+                refreshUserInfos();
+                toast.success("Successfully updated your watermark")
+                editingWatermark.value = false;
+            })
+            .catch(e => { 
+                console.log(e.message);
+            })
+    }
+   
+}
 
 </script>
 
@@ -51,8 +90,8 @@ if (props.user != "Guest") {
     <div v-if="userInfo != undefined" class="container" style="margin-bottom: 3vh;">
         <h1>Infos</h1>
         <div
-            style="display: flex; border-radius: 15px; border: 1px solid white; width: 50%; align-items: center; justify-content: center;">
-            <div style="width: 25%; border-right: 1px solid white">
+            style="display: flex; border-radius: 15px; border: 1px solid white; width: 70%; align-items: center; justify-content: center;">
+            <div style="width: 25%; border-right: 1px solid white;">
                 <p>{{ imageList.length }}</p>
                 <p>images</p>
             </div>
@@ -61,8 +100,22 @@ if (props.user != "Guest") {
                 <p>Account creation</p>
             </div>
             <div style="width: 25%;  border-right: 1px solid white">
-                <p>{{ userInfo?.watermark }}</p>
+                <div class="watermarkInputDiv" v-if="editingWatermark" >
+                    <input  type="text" v-model="watermarkInput" placeholder="New Watermark">
+                    <button @click="changeWatermark(userInfo?.username!, watermarkInput)">OK</button>
+                </div>
+                <div class="watermarkInputDiv" v-else>
+                    <input  disabled type="text" :value=userInfo?.watermark placeholder="New Watermark" >
+                    <button @click="toggleWatermarkInput">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16px" viewBox="0 0 512 512">
+                        <path 
+                            d="M471.6 21.7c-21.9-21.9-57.3-21.9-79.2 0L362.3 51.7l97.9 97.9 30.1-30.1c21.9-21.9 21.9-57.3 0-79.2L471.6 21.7zm-299.2 220c-6.1 6.1-10.8 13.6-13.5 21.9l-29.6 88.8c-2.9 8.6-.6 18.1 5.8 24.6s15.9 8.7 24.6 5.8l88.8-29.6c8.2-2.7 15.7-7.4 21.9-13.5L437.7 172.3 339.7 74.3 172.4 241.7zM96 64C43 64 0 107 0 160V416c0 53 43 96 96 96H352c53 0 96-43 96-96V320c0-17.7-14.3-32-32-32s-32 14.3-32 32v96c0 17.7-14.3 32-32 32H96c-17.7 0-32-14.3-32-32V160c0-17.7 14.3-32 32-32h96c17.7 0 32-14.3 32-32s-14.3-32-32-32H96z" />
+                    </svg>
+                </button>
+                </div>
+                
                 <p>Watermark</p>
+               
             </div>
             <div style="width: 25%">
                 <p> {{ userInfo?.credits }}
@@ -107,5 +160,25 @@ if (props.user != "Guest") {
     color: black;
     padding-bottom: 2vh;
     margin-bottom: 10vh;
+}
+
+
+.watermarkInputDiv {
+    width: 100%; 
+    display: flex; 
+    flex-direction: row; 
+    align-items: center; 
+    justify-content: center;
+}
+
+.watermarkInputDiv input {
+   margin-right: 5px;
+    width: 50%;
+    height: 100%;
+}
+
+.watermarkInputDiv button {
+    width: 30%;
+    max-height: 80%;
 }
 </style>
