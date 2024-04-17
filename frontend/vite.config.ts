@@ -31,8 +31,12 @@ export default defineConfig({
         target: spring_backend_address
       },
       '/unlock': {
-        target: spring_backend_address
+        target: 'http://localhost:8181' // Spring boot backend address
+      },
+      '/setwatermark': {
+        target: 'http://localhost:8181' // Spring boot backend address
       }
+
 
     }
   },
