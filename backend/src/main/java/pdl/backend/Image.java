@@ -173,50 +173,6 @@ private int getTranche(int i, int tailleTranche, int tailleTotale) {
 
 
 public final byte[] addWatermark(String watermarkText) throws Exception {
-  // // Convertir les données de l'image en BufferedImage
-  // InputStream is = new ByteArrayInputStream(this.data);
-  // BufferedImage originalImage = ImageIO.read(is);
-
-  // // Créer une image transparente pour le watermark
-  // BufferedImage watermarkImage = new BufferedImage(originalImage.getWidth(), originalImage.getHeight(),
-  //     BufferedImage.TYPE_INT_ARGB);
-  // Graphics2D g2d = watermarkImage.createGraphics();
-  // g2d.setComposite(AlphaComposite.getInstance(AlphaComposite.CLEAR, 0.0f));
-  // g2d.fillRect(0, 0, watermarkImage.getWidth(), watermarkImage.getHeight());
-  // g2d.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 1.0f));
-  // g2d.setColor(Color.WHITE);
-  // // Calculer la taille du texte en fonction des dimensions de l'image
-  // int fontSize = Math.min(originalImage.getWidth(), originalImage.getHeight()) / 10; // Ajustez le facteur pour la taille du texte
-  // g2d.setFont(new Font("Arial", Font.BOLD, fontSize));
-
-  // // Calculer la position du texte en fonction des dimensions de l'image
-  // FontMetrics fm = g2d.getFontMetrics();
-  // int x = (originalImage.getWidth() - fm.stringWidth(watermarkText)) / 2; // Centrer le texte horizontalement
-  // int y = originalImage.getHeight() - fm.getHeight() / 2; // Placer le texte en bas de l'image
-
-  // g2d.drawString(watermarkText, x, y);
-
-  // x = (originalImage.getWidth() - fm.stringWidth(watermarkText)) ; // Centrer le texte horizontalement
-  // y = originalImage.getHeight() - fm.getHeight() ; // Placer le texte en bas de l'image
-
-  // g2d.drawString(watermarkText, x, y);
-
-  // g2d.dispose();
-
-  // // Superposer le watermark sur l'image d'origine
-  // Graphics2D g2dOverlay = originalImage.createGraphics();
-  // g2dOverlay.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.5f)); // Ajustez l'opacité du watermark
-  //                                                                                     // ici
-  // g2dOverlay.drawImage(watermarkImage, 0, 0, null);
-  // g2dOverlay.dispose();
-
-  // // Convertir l'image modifiée en données byte
-  // ByteArrayOutputStream baos = new ByteArrayOutputStream();
-  // ImageIO.write(originalImage, "png", baos);
-  // byte[] newData = baos.toByteArray();
-
-  // return newData;
-  
   /////
   // multi text 
   // Convertir les données de l'image en BufferedImage
@@ -230,32 +186,35 @@ public final byte[] addWatermark(String watermarkText) throws Exception {
   g2d.drawImage(originalImage, 0, 0, null);
 
   // Calculer la taille du texte en fonction des dimensions de l'image
-  int fontSize = Math.min(originalImage.getWidth(), originalImage.getHeight()) / 10; // Ajustez le facteur pour la taille du texte
+  int fontSize = Math.min(originalImage.getWidth(), originalImage.getHeight()) / 6; // Ajustez le facteur pour la taille du texte
   
   // Rendre la couleur du texte transparente
-  Color transparentWhite = new Color(255, 255, 255, 128); // Alpha à 128 pour 50% d'opacité
+  Color transparentWhite = new Color(255, 255, 255, 200); // Alpha à 128 pour 50% d'opacité
   g2d.setColor(transparentWhite);
-  
-  g2d.setFont(new Font("Arial", Font.BOLD, fontSize));
 
-  // Calculer la position du texte sur l'image
-  FontMetrics fm = g2d.getFontMetrics();
   int stepX = originalImage.getWidth() / 4; // Ajustez la distance horizontale entre chaque répétition du texte
   int stepY = originalImage.getHeight() / 4; // Ajustez la distance verticale entre chaque répétition du texte
 
   int count = 0;
 
-  for (int x = 0; x < originalImage.getWidth() && count < 8; x += stepX) {
-    for (int y = 0; y < originalImage.getHeight() && count < 8; y += stepY) {
+  for (int x = 0; x < originalImage.getWidth() && count < 9; x += stepX) {
+    for (int y = 0; y < originalImage.getHeight() && count < 9; y += stepY) {
+      // Déterminez la taille de la police en fonction de la longueur du texte
+      int adjustedFontSize = fontSize;
+      FontMetrics fm;
+      do {
+        g2d.setFont(new Font("Arial", Font.BOLD, adjustedFontSize));
+        fm = g2d.getFontMetrics();
+        adjustedFontSize -= 2; // Réduisez la taille de la police jusqu'à ce qu'elle s'adapte
+      } while (fm.stringWidth(watermarkText) > stepX - 10 && adjustedFontSize > 12); // 10 est une marge
+
       int textX = x + (stepX - fm.stringWidth(watermarkText)) / 2; // Centrer le texte horizontalement
-      int textY = y + (stepY + fm.getHeight()) / 2; // Centrer le texte verticalement
+      int textY = y + fm.getAscent() + (stepY - fm.getHeight()) / 2; // Centrer le texte verticalement
+
       g2d.drawString(watermarkText, textX, textY);
       count++;
 
-      if (count % 2 == 0) { // Ajouter un décalage vertical pour les textes pairs pour éviter la
-                            // superposition
-        x += stepX / 2;
-      }
+      x += stepX/4; // décalage en escalier 
     }
   }
 
