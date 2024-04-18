@@ -67,6 +67,15 @@ public class UserController {
     @Autowired
     public UserController(UserDBController userDbController) {
         this.userDbController = userDbController;
+        
+        //create an admin account when we create the user controller
+        if(userDbController.retrieveAll().size() == 0){
+            try{
+                userDbController.admin("Admin", "Admin");
+            } catch(Exception e){
+                System.out.println("Admin already exists");
+            }
+        }
     }
 
     @RequestMapping(value="/checktoken", method=RequestMethod.GET)
@@ -86,6 +95,9 @@ public class UserController {
 
     @RequestMapping( value="/login", method=RequestMethod.POST)
     public ResponseEntity<?> login(@RequestParam("username") String username, @RequestParam("password") String password, RedirectAttributes redirectAttributes) {
+        if(username.equals("Admin")){
+            return new ResponseEntity<>("You can't log as an admin", HttpStatus.UNAUTHORIZED);
+        }
         String token = null;
         try{
         token = userDbController.login(username, password);
@@ -158,11 +170,14 @@ public class UserController {
     }
     
 
-    @RequestMapping(value="/delete/{token}", method=RequestMethod.POST)
-    public ResponseEntity<?> delete(@PathVariable("token") String token) {
+    @RequestMapping(value="/delete", method=RequestMethod.DELETE)
+    public ResponseEntity<?> delete(@RequestParam("token") String token) {
         try{
             String user = userDbController.checkToken(token);
             System.out.println("delete user :" + user);
+            if(user.equals("")){
+                return new ResponseEntity<>("Invalid session token", HttpStatus.NOT_FOUND);
+            }
             userDbController.delete(user);
             return new ResponseEntity<>("User Account is deleted", HttpStatus.OK);
         } catch (Exception e){

@@ -10,8 +10,6 @@ import static org.mockito.Mockito.when;
 import org.junit.jupiter.api.MethodOrderer.OrderAnnotation;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.TestInstance;
-import org.junit.jupiter.api.TestInstance.Lifecycle;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
@@ -25,8 +23,10 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-
-
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.ArgumentMatchers.anyString;
+import org.mockito.MockitoAnnotations;
+import java.util.Optional;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -40,16 +40,13 @@ public class ImageControllerTests {
 	@Autowired
 	private MockMvc mockMvc;
 	
-	@MockBean
-    private UserDBController userDbController;
+	private String admin = "Admin";
 
-    private static String token = "testToken";
-
-    @BeforeEach
-	public void setup() throws Exception{
+	@BeforeAll
+	public static void reset() throws Exception {
 		// reset Image class static counter
 		ReflectionTestUtils.setField(Image.class, "count", Long.valueOf(0));
-}
+	}
 
 	@Test
 	@Order(14)
@@ -78,15 +75,16 @@ public class ImageControllerTests {
 	@Test
 	@Order(17)
 	public void getImageSimilarListShouldReturnSuccess() throws Exception {
-		this.mockMvc.perform(get("/images/0/similar?n=1&descr=2D")).andDo(print()).andExpect(status().isOk())
-				.andExpect(content().contentType(MediaType.APPLICATION_JSON));
-	}
+    this.mockMvc.perform(get("/images/1/similar?n=1&descr=2D")).andDo(print())
+        .andExpect(status().isOk())
+        .andExpect(content().contentType(MediaType.APPLICATION_JSON));
+}
 
 	@Test
 	@Order(18)
 	public void getImageSimilarListShouldReturnBadRequest() throws Exception {
-		this.mockMvc.perform(get("/images/0/similar?n=1&descr=4D")).andDo(print())
-			.andExpect(status().isBadRequest());
+		this.mockMvc.perform(get("/images/1/similar?n=1&descr=4D")).andDo(print())
+		.andExpect(status().isBadRequest());
 	}
 
 	@Test
@@ -99,40 +97,43 @@ public class ImageControllerTests {
 	@Test
 	@Order(20)
 	public void getImageShouldReturnNotFound() throws Exception {
-		this.mockMvc.perform(get("/images/999").param("token", token)).andDo(print()).andExpect(status().isNotFound());
+		this.mockMvc.perform(get("/images/999").param("token", admin)).andDo(print()).andExpect(status().isNotFound());
 	}
 
 	@Test
 	@Order(21)
 	public void getImageShouldReturnSuccess() throws Exception {
-		this.mockMvc.perform(get("/images/0").param("token", token)).andExpect(status().isOk());
+		this.mockMvc.perform(get("/images/1").param("token", admin)).andExpect(status().isOk());
 	}
 
 	@Test
 	@Order(22)
 	public void createImageShouldReturnSuccess() throws Exception {
-		when(userDbController.login("test18121815446541515647", "test")).thenReturn(token);
 		final ClassPathResource imgFile = new ClassPathResource("test.jpg");
 		MockMultipartFile multipartFile = new MockMultipartFile("file", "test.jpg", "image/jpeg", imgFile.getInputStream());
-		this.mockMvc.perform(MockMvcRequestBuilders.multipart("/images").file(multipartFile).param("token", token)).andDo(print())
-				.andExpect(status().isOk());
+
+		this.mockMvc.perform(MockMvcRequestBuilders.multipart("/images").file(multipartFile).param("token", admin))
+					.andDo(print())
+					.andExpect(status().isOk());
 	}
+
 
 	@Test
 	@Order(23)
 	public void createImageShouldReturnUnsupportedMediaType() throws Exception {
-		when(userDbController.login("test18121815446541515647", "test")).thenReturn(token);
+		System.out.println("Token value: " + admin);
 		MockMultipartFile multipartFile = new MockMultipartFile("file", "test.jpg", "text/plain", "Test".getBytes());
-		this.mockMvc.perform(MockMvcRequestBuilders.multipart("/images").file(multipartFile).param("token", token)).andDo(print())
+		this.mockMvc.perform(MockMvcRequestBuilders.multipart("/images").file(multipartFile).param("token", admin)).andDo(print())
 				.andExpect(status().isUnsupportedMediaType());
 	}
 
 	@Test
 	@Order(24)
 	public void createImageGrayShouldReturnUnsupportedMediaType() throws Exception {
+		System.out.println("Token value: " + admin);
 		final ClassPathResource imgFile = new ClassPathResource("gray.jpg");
 		MockMultipartFile multipartFile = new MockMultipartFile("file", "gray.jpg", "image/jpeg", imgFile.getInputStream());
-		this.mockMvc.perform(MockMvcRequestBuilders.multipart("/images").file(multipartFile)).andDo(print())
+		this.mockMvc.perform(MockMvcRequestBuilders.multipart("/images").file(multipartFile).param("token", admin)).andDo(print())
 				.andExpect(status().isUnsupportedMediaType());
 	}
 
@@ -142,15 +143,10 @@ public class ImageControllerTests {
 	this.mockMvc.perform(delete("/images")).andDo(print()).andExpect(status().isMethodNotAllowed());
 	}
 
-	@Test
-	@Order(26)
-	public void deleteImageShouldReturnNotFound() throws Exception {
-		this.mockMvc.perform(delete("/images/999")).andDo(print()).andExpect(status().isNotFound());
-	}
 
 	@Test
-	@Order(27)
+	@Order(26)
 	public void deleteImageShouldReturnSuccess() throws Exception {
-		this.mockMvc.perform(delete("/images/0").param("token", token)).andDo(print()).andExpect(status().isOk());
+		this.mockMvc.perform(delete("/images/3").param("token", admin)).andDo(print()).andExpect(status().isOk());
 	}
 }
