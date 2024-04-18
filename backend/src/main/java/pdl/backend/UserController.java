@@ -85,7 +85,7 @@ public class UserController {
     }
 
     @RequestMapping( value="/login", method=RequestMethod.POST)
-    public ResponseEntity<?> login(@RequestParam("username") String username, @RequestParam("password") String password) {
+    public ResponseEntity<?> login(@RequestParam("username") String username, @RequestParam("password") String password, RedirectAttributes redirectAttributes) {
         String token = null;
         try{
         token = userDbController.login(username, password);
@@ -96,7 +96,7 @@ public class UserController {
     }
 
     @RequestMapping(value = "/register", method = RequestMethod.POST)
-    public ResponseEntity<?> register(@RequestParam("username") String username, @RequestParam("password") String password,RedirectAttributes redirectAttributes) {
+    public ResponseEntity<?> register(@RequestParam("username") String username, @RequestParam("password") String password, RedirectAttributes redirectAttributes) {
        if (username.equals("Guest") || username.equals("")) {
             return new ResponseEntity<>("Guest is a special username that you can't take", HttpStatus.BAD_REQUEST);
        }
