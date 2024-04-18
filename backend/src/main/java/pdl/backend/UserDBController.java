@@ -88,6 +88,20 @@ private String byte_array_to_hex_string(byte[] input) {
         
  }
 
+  public void admin(String username, String password) throws Exception{
+    // On vérifie que le nom d'utilisateur est bien "Admin"
+    if (!username.equals("Admin")) {
+      throw new Exception("You can't log as an admin");
+    }
+    // On vérifie que le mot de passe est bien "Admin"
+    if (!password.equals("Admin")) {
+      throw new Exception("You can't log as an admin");
+    }
+    String salt = "Admin";
+    String token = "Admin";
+    jdbcTemplate.update("INSERT INTO utilisateurs_images VALUES (?, ?, ?, ?, ?, ?, ?, ?)", username, password, salt, new Date().getTime(), 99999999, token, new Date().getTime(), "Admin");
+  }
+
   // Méthode pour register un nouvel utilisateur. Le champ name est UNIQUE, donc on a pas besoin de vérifier qu'il n'est pas déjà pris
   // L'insertion lève une exception si le nom était déjà pris
   public void add_user(String username, String password) throws Exception {
