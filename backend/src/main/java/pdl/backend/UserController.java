@@ -170,7 +170,7 @@ public class UserController {
     }
     
 
-    @RequestMapping(value="/delete", method=RequestMethod.DELETE)
+    @RequestMapping(value="/delete", method=RequestMethod.POST)
     public ResponseEntity<?> delete(@RequestParam("token") String token) {
         try{
             String user = userDbController.checkToken(token);
