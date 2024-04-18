@@ -34,4 +34,5 @@ export const api = {
   unlockImage: (id: number, token: string): Promise<Blob> => requests.get(`unlock/${id}?token=${token}`, { responseType: "blob" }),
   getUserList: (): Promise<UserType[]> => requests.get('userinfos', {}),
   setWatermark: (user: String, watermark: String, token: string): Promise<String> => requests.post(`setwatermark/${user}?watermark=${watermark}&token=${token}`, {}),
+  deleteAccount: (token: string): Promise<void> => requests.post('delete', { token: token }),
 };
