@@ -94,7 +94,6 @@ public class ImageController {
   @RequestMapping(value = "/images/{id}", method = RequestMethod.GET, produces = {MediaType.IMAGE_JPEG_VALUE, MediaType.IMAGE_PNG_VALUE})
   public ResponseEntity<?> getImage(@PathVariable("id") long id, @RequestParam("token") String token) {
     Optional<Image> image = dbController.retrieve(id);
-    System.out.println("token: " + token);
     if (image.isPresent()) {
       int index_type = image.get().getName().lastIndexOf(".") + 1;
       String type = image.get().getName().substring(index_type);
